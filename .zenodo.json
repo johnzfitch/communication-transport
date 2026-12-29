@@ -1,0 +1,40 @@
+{
+  "title": "Beyond the Communication Map: Polar Factorization and Gram-Invisible Causal Structure in Transformers: An exact trace identity, a polar lift, and a causal test of the degrees of freedom that Gram statistics discard",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>Wang’s communication map takes a writer and a reader in a transformer, for example two attention heads, and scores the pair from the weights alone. The score is a coupling coefficient C between 0 and 1. We show what C is geometrically, and we test what it leaves out. Every writer and every reader has a Gram matrix, which says how strongly it writes or reads along each direction of the residual stream. Scale the two Grams to trace one, and call them q̂ for the reader and K̂ for the writer. They are positive semidefinite matrices, that is, points in the closed cone of the Jordan algebra J = Sym(d). Put S = P(q̂<sup>1/2</sup>)K̂, which for matrices is q̂<sup>1/2</sup>K̂q̂<sup>1/2</sup>. We prove C<sup>2</sup> = tr S for arbitrary positive semidefinite Grams. On the open cone, where both Grams are invertible, the pair operator factors as P(q̂<sup>1/2</sup>)P(K̂<sup>1/2</sup>) = P(S<sup>1/2</sup>)𝒰. Here 𝒰 ∈ Aut(J) is a rotation, and C<sup>2</sup> does not depend on it. So information is lost in two steps. The map from operators to Grams discards the fiber orientation, which tells apart the operators with the same Gram, and the scale. The map from the polar data to a trace discards the shape of S and its intrinsic rotation. If the writer is rotated at random, by the Haar law of the automorphism group, we recover the map’s chance level 1/rank J and its covariance coefficient 1/dim J<sub>0</sub> times the two centered purities.</p><p>In the experiments, a Gibbs–Hessian energy separates sign flips, which no Gram can see, from flattening a head’s spectrum and from deleting a plane of the stream. If we reverse the sign of a head’s OV matrix, every Gram and every coupling stays the same, yet up to 92.3% of the induction gain is destroyed. On the two Pythias, moves that keep the same Gram but are only as large as the flattening usually do as little damage as the flattening does. So the effect of the flip reflects its size as well as its direction. In two models the selected V-channel paths are more coherent, in their compact (rotation) part and in their order, than the medians of all twelve surrogate draws of the full pipeline. Twelve draws support rank bounds, not tail estimates. Calibrated searches find no community-specific Lie algebra. The pooled RW-PCA matrix, and the positional plane selected from it, change under factor gauges that leave the model function fixed. The positional plane deleted here is not selectively critical for induction.</p><p>This record has the paper (PDF and LaTeX source) with its code and stored outputs. Lean 4 proofs of results of the paper are in the repository <a href=\"https://github.com/johnzfitch/lean-proofs\">lean-proofs</a>. The paper is licensed CC BY 4.0; the code is MIT-licensed, as stated in the LICENSE file.</p><p>The repository also holds the tables, the code and the run reports of the experiments of 28 August 2026. Its large arrays are not in this archive: the NPZ files of that run are in Git LFS, and those of the run of 22 December 2026 are attached to the release on GitHub.</p>",
+  "creators": [
+    {
+      "name": "Fitch, John Zachary",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0007-7953-1531"
+    }
+  ],
+  "version": "v1.0.0",
+  "publication_date": "2026-12-28",
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "mechanistic interpretability",
+    "transformers",
+    "communication map",
+    "Gram matrix",
+    "polar decomposition",
+    "causal intervention",
+    "Pythia",
+    "GPT-2"
+  ],
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/johnzfitch/communication-transport/tree/v1.0.0",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.25740527",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}

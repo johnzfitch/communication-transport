@@ -1,0 +1,116 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|##########| 148/148 [00:00<00:00, 7586.03it/s]
+Loaded pretrained model EleutherAI/pythia-160m into HookedTransformer
+[    9.7s] EleutherAI/pythia-160m loaded (12, 12, 768, 64) rotary_dim 16
+[   20.7s] {'pooled_state_rel_diff': 2.0790554057083765e-09, 'eigenvalue_max_rel_diff_top20': 3.0860838329260787e-09, 'posratio_max_rel_diff': 6.200534396705315e-06, 'trained_bands10': [7, 8], 'trained_bands20': [7, 11], 'bV_max_abs': 0.0, 'bQ_max_abs': 68.0625, 'clean_induction_gain': 18.324503639137653, 'clean_induction_gain_stored': 18.32454800605774, 'env': {'python': '3.13.14', 'torch': '2.13.0+cpu', 'transformers': '5.15.0', 'transformer-lens': '3.8.0', 'numpy': '2.5.2', 'scipy': '1.18.0', 'pandas': '3.0.5', 'threads': 4, 'cuda': False}, 'script_sha256': '15c1663da2b989daf4b4d58e7f7aca03dedc0af62ea44fc1fbcedb7eac5b62fc'}
+Changing model dtype to torch.float64
+[   28.2s] trained dlogit 0.00e+00 dS 0.000e+00 bands [7, 8] cos 1.0000 | top20 [7, 11] 1.0000
+[   32.7s] orthogonal_s1 dlogit 5.37e-10 dS 8.316e-16 bands [7, 8] cos 1.0000 | top20 [7, 11] 1.0000
+[   37.1s] orthogonal_s2 dlogit 8.94e-10 dS 8.627e-16 bands [7, 8] cos 1.0000 | top20 [7, 11] 1.0000
+[   41.4s] orthogonal_s3 dlogit 1.64e-09 dS 7.265e-16 bands [7, 8] cos 1.0000 | top20 [7, 11] 1.0000
+[   45.8s] balanced_ov dlogit 7.21e-10 dS 3.321e-02 bands [8, 9] cos 0.0587 | top20 [17, 19] 0.0016
+[   50.5s] balanced dlogit 1.47e-09 dS 6.573e-01 bands [1, 6] cos 0.0470 | top20 [6, 16] 0.0297
+[   54.5s] old_diag_s101 dlogit 4.19e+02 dS 8.027e-02 bands [7, 8] cos 0.9859 | top20 [7, 11] 0.9479
+[   58.6s] old_diag_s202 dlogit 3.56e+02 dS 7.762e-02 bands [7, 8] cos 0.9867 | top20 [7, 11] 0.9552
+[   64.1s] old_balanced dlogit 7.67e+02 dS 6.838e-01 bands [2, 6] cos 0.0352 | top20 [2, 16] 0.1209
+[   68.1s] diag_s101_a0.8 dlogit 1.11e-09 dS 7.833e-02 bands [7, 8] cos 0.9749 | top20 [7, 8] 0.0980
+[   72.2s] diag_s202_a0.8 dlogit 6.56e-10 dS 7.915e-02 bands [7, 8] cos 0.9810 | top20 [7, 11] 0.8796
+[   76.3s] diag_s1_a0.8 dlogit 8.78e-10 dS 7.709e-02 bands [8, 9] cos 0.0413 | top20 [8, 11] 0.7139
+[   80.2s] diag_s2_a0.8 dlogit 5.42e-10 dS 7.731e-02 bands [7, 8] cos 0.9645 | top20 [7, 11] 0.8917
+[   84.1s] diag_s3_a0.8 dlogit 7.11e-10 dS 7.839e-02 bands [7, 8] cos 0.9805 | top20 [7, 11] 0.9075
+[   88.7s] diag_s4_a0.8 dlogit 7.81e-10 dS 7.825e-02 bands [7, 8] cos 0.9788 | top20 [7, 11] 0.9795
+[   92.7s] diag_s5_a0.8 dlogit 1.09e-09 dS 7.804e-02 bands [7, 8] cos 0.9875 | top20 [8, 11] 0.1360
+[   96.8s] diag_s6_a0.8 dlogit 1.13e-09 dS 7.620e-02 bands [8, 9] cos 0.0536 | top20 [8, 11] 0.7819
+[  100.5s] diag_s7_a0.8 dlogit 7.34e-10 dS 7.794e-02 bands [7, 8] cos 0.9752 | top20 [7, 11] 0.8686
+[  104.2s] diag_s8_a0.8 dlogit 6.23e-10 dS 7.793e-02 bands [7, 8] cos 0.9842 | top20 [8, 11] 0.3709
+[  107.8s] diag_s9_a0.8 dlogit 1.03e-09 dS 7.773e-02 bands [7, 8] cos 0.9866 | top20 [7, 11] 0.9461
+[  111.5s] diag_s10_a0.8 dlogit 9.14e-10 dS 7.780e-02 bands [7, 8] cos 0.9365 | top20 [7, 10] 0.7859
+[  115.2s] diag_s11_a0.8 dlogit 8.80e-10 dS 7.838e-02 bands [7, 9] cos 0.1206 | top20 [7, 11] 0.7907
+[  118.9s] diag_s12_a0.8 dlogit 1.09e-09 dS 7.644e-02 bands [8, 9] cos 0.0330 | top20 [8, 11] 0.5598
+[  122.6s] diag_s13_a0.8 dlogit 1.71e-09 dS 7.721e-02 bands [7, 9] cos 0.0463 | top20 [7, 11] 0.8460
+[  126.6s] diag_s14_a0.8 dlogit 6.77e-10 dS 7.629e-02 bands [7, 8] cos 0.9928 | top20 [7, 11] 0.9844
+[  130.6s] diag_s15_a0.8 dlogit 8.92e-10 dS 7.811e-02 bands [7, 8] cos 0.9715 | top20 [7, 11] 0.9428
+[  134.2s] diag_s16_a0.8 dlogit 1.14e-09 dS 7.723e-02 bands [7, 8] cos 0.9799 | top20 [7, 8] 0.0246
+[  138.3s] diag_s17_a0.8 dlogit 1.17e-09 dS 8.031e-02 bands [7, 9] cos 0.1091 | top20 [7, 11] 0.8812
+[  142.3s] diag_s18_a0.8 dlogit 9.42e-10 dS 8.103e-02 bands [7, 8] cos 0.9892 | top20 [7, 11] 0.9877
+[  146.0s] diag_qk_s101_a0.8 dlogit 7.28e-10 dS 5.900e-02 bands [7, 8] cos 0.9779 | top20 [7, 11] 0.9052
+[  149.7s] diag_qk_s202_a0.8 dlogit 9.14e-10 dS 6.023e-02 bands [7, 8] cos 0.9853 | top20 [7, 11] 0.9056
+[  153.8s] diag_qk_s1_a0.8 dlogit 1.07e-09 dS 5.748e-02 bands [8, 9] cos 0.0211 | top20 [8, 11] 0.5744
+[  157.7s] diag_qk_s2_a0.8 dlogit 5.21e-10 dS 5.784e-02 bands [7, 8] cos 0.9706 | top20 [7, 11] 0.9003
+[  161.8s] diag_qk_s3_a0.8 dlogit 8.49e-10 dS 5.910e-02 bands [7, 8] cos 0.9800 | top20 [8, 11] 0.1778
+[  165.8s] diag_qk_s4_a0.8 dlogit 8.64e-10 dS 5.926e-02 bands [7, 8] cos 0.9804 | top20 [7, 11] 0.9534
+[  169.9s] diag_qk_s5_a0.8 dlogit 1.29e-09 dS 5.885e-02 bands [7, 8] cos 0.9876 | top20 [8, 11] 0.1722
+[  174.1s] diag_qk_s6_a0.8 dlogit 8.51e-10 dS 5.668e-02 bands [8, 9] cos 0.0558 | top20 [8, 11] 0.6359
+[  178.3s] diag_qk_s7_a0.8 dlogit 6.58e-10 dS 5.849e-02 bands [7, 8] cos 0.9791 | top20 [7, 11] 0.9165
+[  182.5s] diag_qk_s8_a0.8 dlogit 5.43e-10 dS 5.864e-02 bands [7, 8] cos 0.9886 | top20 [8, 11] 0.3425
+[  187.1s] diag_qk_s9_a0.8 dlogit 5.40e-10 dS 5.878e-02 bands [7, 8] cos 0.9881 | top20 [7, 11] 0.9459
+[  191.8s] diag_qk_s10_a0.8 dlogit 8.47e-10 dS 5.859e-02 bands [7, 8] cos 0.9400 | top20 [7, 11] 0.7883
+[  196.2s] diag_qk_s11_a0.8 dlogit 5.63e-10 dS 5.906e-02 bands [7, 9] cos 0.0460 | top20 [7, 11] 0.8011
+[  200.5s] diag_qk_s12_a0.8 dlogit 1.27e-09 dS 5.655e-02 bands [8, 9] cos 0.0011 | top20 [8, 11] 0.5707
+[  204.8s] diag_qk_s13_a0.8 dlogit 1.18e-09 dS 5.724e-02 bands [7, 8] cos 0.9924 | top20 [7, 11] 0.9228
+[  212.2s] diag_qk_s14_a0.8 dlogit 1.11e-09 dS 5.616e-02 bands [7, 8] cos 0.9932 | top20 [7, 11] 0.9924
+[  219.1s] diag_qk_s15_a0.8 dlogit 1.18e-09 dS 5.865e-02 bands [7, 8] cos 0.9801 | top20 [7, 11] 0.9515
+[  226.3s] diag_qk_s16_a0.8 dlogit 1.06e-09 dS 5.765e-02 bands [7, 8] cos 0.9838 | top20 [7, 8] 0.0322
+[  233.2s] diag_qk_s17_a0.8 dlogit 9.20e-10 dS 6.168e-02 bands [7, 9] cos 0.1031 | top20 [7, 11] 0.8965
+[  239.7s] diag_qk_s18_a0.8 dlogit 7.51e-10 dS 6.288e-02 bands [7, 8] cos 0.9916 | top20 [8, 11] 0.0820
+[  246.7s] diag_ov_s101_a0.8 dlogit 6.64e-10 dS 5.155e-02 bands [7, 8] cos 0.9974 | top20 [8, 11] 0.2971
+[  253.5s] diag_ov_s202_a0.8 dlogit 8.71e-10 dS 5.141e-02 bands [7, 8] cos 0.9949 | top20 [7, 11] 0.9842
+[  260.1s] diag_ov_s1_a0.8 dlogit 9.41e-10 dS 5.147e-02 bands [7, 8] cos 0.9969 | top20 [8, 11] 0.2535
+[  266.5s] diag_ov_s2_a0.8 dlogit 7.35e-10 dS 5.144e-02 bands [7, 8] cos 0.9977 | top20 [7, 11] 0.9957
+[  272.8s] diag_ov_s3_a0.8 dlogit 7.39e-10 dS 5.151e-02 bands [7, 8] cos 0.9973 | top20 [7, 11] 0.9858
+[  278.4s] diag_ov_s4_a0.8 dlogit 1.06e-09 dS 5.136e-02 bands [7, 8] cos 0.9956 | top20 [8, 11] 0.2589
+[  284.1s] diag_ov_s5_a0.8 dlogit 5.65e-10 dS 5.137e-02 bands [7, 8] cos 0.9978 | top20 [7, 11] 0.9947
+[  288.9s] diag_ov_s6_a0.8 dlogit 5.88e-10 dS 5.120e-02 bands [7, 8] cos 0.9978 | top20 [7, 11] 0.9925
+[  294.8s] diag_ov_s7_a0.8 dlogit 7.63e-10 dS 5.131e-02 bands [7, 8] cos 0.9946 | top20 [7, 11] 0.9603
+[  300.3s] diag_ov_s8_a0.8 dlogit 7.10e-10 dS 5.137e-02 bands [7, 8] cos 0.9958 | top20 [7, 11] 0.9835
+[  306.2s] diag_ov_s9_a0.8 dlogit 5.22e-10 dS 5.085e-02 bands [7, 8] cos 0.9964 | top20 [7, 11] 0.9933
+[  311.0s] diag_ov_s10_a0.8 dlogit 9.77e-10 dS 5.129e-02 bands [7, 8] cos 0.9947 | top20 [7, 11] 0.9823
+[  317.4s] diag_ov_s11_a0.8 dlogit 9.67e-10 dS 5.143e-02 bands [7, 8] cos 0.9869 | top20 [7, 11] 0.8972
+[  323.0s] diag_ov_s12_a0.8 dlogit 1.38e-09 dS 5.147e-02 bands [7, 8] cos 0.9968 | top20 [8, 11] 0.1423
+[  330.9s] diag_ov_s13_a0.8 dlogit 6.38e-10 dS 5.167e-02 bands [7, 8] cos 0.9953 | top20 [7, 11] 0.9197
+[  342.3s] diag_ov_s14_a0.8 dlogit 6.24e-10 dS 5.153e-02 bands [7, 8] cos 0.9965 | top20 [7, 11] 0.9932
+[  350.6s] diag_ov_s15_a0.8 dlogit 6.36e-10 dS 5.170e-02 bands [7, 8] cos 0.9966 | top20 [7, 11] 0.9955
+[  357.2s] diag_ov_s16_a0.8 dlogit 6.97e-10 dS 5.136e-02 bands [7, 8] cos 0.9978 | top20 [7, 11] 0.9953
+[  363.2s] diag_ov_s17_a0.8 dlogit 5.90e-10 dS 5.150e-02 bands [7, 8] cos 0.9971 | top20 [8, 11] 0.2350
+[  370.0s] diag_ov_s18_a0.8 dlogit 6.95e-10 dS 5.124e-02 bands [7, 8] cos 0.9982 | top20 [7, 11] 0.9917
+[  376.0s] diag_s101_a0.1 dlogit 8.47e-10 dS 1.041e-02 bands [7, 8] cos 0.9997 | top20 [7, 11] 0.9988
+[  384.9s] diag_s202_a0.1 dlogit 9.60e-10 dS 1.058e-02 bands [7, 8] cos 0.9996 | top20 [7, 11] 0.9973
+[  390.9s] diag_s1_a0.1 dlogit 6.99e-10 dS 1.027e-02 bands [7, 8] cos 0.9997 | top20 [8, 11] 0.1159
+[  397.3s] diag_s2_a0.1 dlogit 4.50e-10 dS 1.038e-02 bands [7, 8] cos 0.9995 | top20 [7, 11] 0.9976
+[  402.8s] diag_s3_a0.1 dlogit 6.43e-10 dS 1.050e-02 bands [7, 8] cos 0.9997 | top20 [7, 11] 0.9979
+[  407.8s] diag_s4_a0.1 dlogit 1.11e-09 dS 1.044e-02 bands [7, 8] cos 0.9996 | top20 [7, 11] 0.9993
+[  412.9s] diag_s5_a0.1 dlogit 5.93e-10 dS 1.045e-02 bands [7, 8] cos 0.9996 | top20 [7, 11] 0.9989
+[  418.7s] diag_s6_a0.1 dlogit 9.68e-10 dS 1.025e-02 bands [7, 8] cos 0.9998 | top20 [7, 11] 0.9972
+[  424.4s] diag_s7_a0.1 dlogit 9.92e-10 dS 1.049e-02 bands [7, 8] cos 0.9996 | top20 [7, 11] 0.9989
+[  431.4s] diag_s8_a0.1 dlogit 1.04e-09 dS 1.040e-02 bands [7, 8] cos 0.9997 | top20 [7, 8] 0.0149
+[  437.8s] diag_s101_a0.2 dlogit 1.91e-09 dS 2.077e-02 bands [7, 8] cos 0.9987 | top20 [7, 11] 0.9951
+[  444.3s] diag_s202_a0.2 dlogit 9.62e-10 dS 2.110e-02 bands [7, 8] cos 0.9985 | top20 [7, 11] 0.9917
+[  450.2s] diag_s1_a0.2 dlogit 8.77e-10 dS 2.046e-02 bands [7, 8] cos 0.9989 | top20 [8, 11] 0.2492
+[  457.9s] diag_s2_a0.2 dlogit 8.70e-10 dS 2.065e-02 bands [7, 8] cos 0.9981 | top20 [7, 11] 0.9887
+[  465.3s] diag_s3_a0.2 dlogit 1.14e-09 dS 2.093e-02 bands [7, 8] cos 0.9990 | top20 [7, 11] 0.9913
+[  475.2s] diag_s4_a0.2 dlogit 1.33e-09 dS 2.081e-02 bands [7, 8] cos 0.9986 | top20 [7, 11] 0.9974
+[  481.8s] diag_s5_a0.2 dlogit 1.48e-09 dS 2.081e-02 bands [7, 8] cos 0.9986 | top20 [7, 11] 0.9958
+[  488.0s] diag_s6_a0.2 dlogit 7.42e-10 dS 2.040e-02 bands [7, 8] cos 0.9992 | top20 [8, 11] 0.1842
+[  494.1s] diag_s7_a0.2 dlogit 9.24e-10 dS 2.089e-02 bands [7, 8] cos 0.9982 | top20 [7, 11] 0.9956
+[  500.2s] diag_s8_a0.2 dlogit 1.02e-09 dS 2.072e-02 bands [7, 8] cos 0.9988 | top20 [8, 11] 0.1426
+[  505.9s] diag_s101_a0.4 dlogit 6.58e-10 dS 4.105e-02 bands [7, 8] cos 0.9942 | top20 [7, 11] 0.9769
+[  512.0s] diag_s202_a0.4 dlogit 7.73e-10 dS 4.164e-02 bands [7, 8] cos 0.9942 | top20 [7, 11] 0.9782
+[  518.4s] diag_s1_a0.4 dlogit 9.71e-10 dS 4.037e-02 bands [8, 9] cos 0.0155 | top20 [8, 11] 0.4966
+[  526.2s] diag_s2_a0.4 dlogit 5.41e-10 dS 4.067e-02 bands [7, 8] cos 0.9916 | top20 [7, 11] 0.9542
+[  531.8s] diag_s3_a0.4 dlogit 7.11e-10 dS 4.127e-02 bands [7, 8] cos 0.9956 | top20 [7, 11] 0.9666
+[  536.9s] diag_s4_a0.4 dlogit 1.12e-09 dS 4.107e-02 bands [7, 8] cos 0.9944 | top20 [7, 11] 0.9919
+[  543.2s] diag_s5_a0.4 dlogit 8.80e-10 dS 4.102e-02 bands [7, 8] cos 0.9952 | top20 [8, 11] 0.1297
+[  547.9s] diag_s6_a0.4 dlogit 7.75e-10 dS 4.014e-02 bands [8, 9] cos 0.0199 | top20 [8, 11] 0.4882
+[  553.0s] diag_s7_a0.4 dlogit 5.99e-10 dS 4.112e-02 bands [7, 8] cos 0.9928 | top20 [7, 11] 0.9816
+[  558.0s] diag_s8_a0.4 dlogit 8.94e-10 dS 4.088e-02 bands [7, 8] cos 0.9955 | top20 [8, 11] 0.2447
+Changing model dtype to torch.float32
+[  697.4s] L4H6 delta 0.401 flat +0.0072 (stored +0.0072) flip +0.3238 (+0.3238) rot [0.0028, 0.0103, 0.0016, -0.0009] signs [0.0053, 0.0048, -0.0001, 0.003] disp [0.396, 0.397, 0.392, 0.389]
+[  834.1s] L8H2 delta 0.239 flat -0.0003 (stored -0.0003) flip +0.0383 (+0.0383) rot [0.0002, 0.0004, 0.0014, 0.0007] signs [0.0006, 0.0003, 0.0003, 0.0018] disp [0.237, 0.238, 0.234, 0.268]
+[  960.3s] L4H10 delta 0.325 flat -0.0183 (stored -0.0183) flip +0.1510 (+0.1510) rot [0.0037, 0.002, -0.0045, -0.001] signs [0.0009, 0.0017, -0.0001, 0.0069] disp [0.32, 0.344, 0.323, 0.324]
+[ 1084.0s] L5H0 delta 0.203 flat -0.0072 (stored -0.0072) flip +0.6942 (+0.6942) rot [0.0044, 0.0037, 0.0054, 0.0066] signs [0.0067, 0.0087, 0.0023, 0.0049] disp [0.212, 0.222, 0.177, 0.225]
+[ 1209.4s] L5H6 delta 0.465 flat -0.0073 (stored -0.0073) flip +0.1081 (+0.1081) rot [0.0104, 0.0112, 0.0015, -0.0033] signs [-0.0055, 0.008, 0.0015, -0.0002] disp [0.459, 0.459, 0.472, 0.46]
+[ 1342.8s] L10H1 delta 0.175 flat +0.0008 (stored +0.0008) flip +0.0129 (+0.0129) rot [-0.0, 0.0001, -0.0, -0.0] signs [0.0001, -0.0002, -0.0019, -0.0019] disp [0.142, 0.171, 0.158, 0.158]
+[ 1495.4s] L8H7 delta 0.402 flat +0.0018 (stored +0.0018) flip -0.0018 (-0.0018) rot [-0.0001, -0.001, -0.0013, -0.0016] signs [-0.0015, 0.0001, -0.0003, -0.0001] disp [0.406, 0.401, 0.396, 0.401]
+[ 1643.3s] L3H2 delta 0.476 flat +0.0217 (stored +0.0217) flip +0.9146 (+0.9146) rot [0.0275, 0.0112, 0.0083, 0.0237] signs [0.0123, 0.0207, 0.02, 0.02] disp [0.474, 0.476, 0.476, 0.475]
+[ 1798.9s] L4H5 delta 0.361 flat -0.0011 (stored -0.0011) flip +0.0130 (+0.0131) rot [-0.0001, -0.0008, -0.0009, 0.0013] signs [0.0045, 0.0093, 0.0005, -0.001] disp [0.356, 0.358, 0.352, 0.357]
+[ 1932.7s] L4H11 delta 0.361 flat -0.0037 (stored -0.0037) flip +0.1329 (+0.1329) rot [0.0009, 0.0005, -0.0039, 0.0022] signs [-0.001, -0.0018, 0.0, 0.0007] disp [0.371, 0.371, 0.368, 0.372]
+[ 1933.3s] done

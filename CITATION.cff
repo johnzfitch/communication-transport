@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper."
+title: "Beyond the Communication Map: Polar Factorization and Gram-Invisible Causal Structure in Transformers: An exact trace identity, a polar lift, and a causal test of the degrees of freedom that Gram statistics discard"
+type: software
+authors:
+  - family-names: Fitch
+    given-names: John Zachary
+    email: zack@internetuniverse.org
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0007-7953-1531"
+version: 1.0.0
+date-released: 2026-12-28
+repository-code: "https://github.com/johnzfitch/communication-transport"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - "mechanistic interpretability"
+  - "transformers"
+  - "communication map"
+  - "Gram matrix"
+  - "polar decomposition"
+  - "causal intervention"
+  - "Pythia"
+  - "GPT-2"
+preferred-citation:
+  type: article
+  title: "Beyond the Communication Map: Polar Factorization and Gram-Invisible Causal Structure in Transformers: An exact trace identity, a polar lift, and a causal test of the degrees of freedom that Gram statistics discard"
+  authors:
+    - family-names: Fitch
+      given-names: John Zachary
+      affiliation: "Independent Researcher"
+      orcid: "https://orcid.org/0009-0007-7953-1531"
+  year: 2026
+  url: "https://github.com/johnzfitch/communication-transport"

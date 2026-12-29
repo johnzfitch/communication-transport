@@ -1,0 +1,28 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|##########| 148/148 [00:00<00:00, 11929.60it/s]
+Loaded pretrained model EleutherAI/pythia-160m into HookedTransformer
+{'gauge': 'orthogonal_s1', 'change': 2.8272429184757267e-15, 'bands': [1, 4], 'min_cos': 1.0}
+{'gauge': 'balanced_ov', 'change': 3.181355610049618e-16, 'bands': [1, 4], 'min_cos': 0.9999999999999997}
+{'gauge': 'balanced', 'change': 5.051738176350284e-16, 'bands': [1, 4], 'min_cos': 1.0}
+{'gauge': 'old_diag_s101', 'change': 0.2213467606327918, 'bands': [1, 2], 'min_cos': 0.4044015863117253}
+{'gauge': 'old_balanced', 'change': 0.2001067977557751, 'bands': [1, 3], 'min_cos': 0.41643916462212854}
+{'gauge': 'diag_s101_a0.8', 'change': 2.0466337554545397e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999999}
+{'gauge': 'diag_s202_a0.8', 'change': 2.044649885211164e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999998}
+{'gauge': 'diag_s1_a0.8', 'change': 1.988292739819313e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999993}
+{'gauge': 'diag_s2_a0.8', 'change': 2.040405403941725e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999994}
+{'gauge': 'diag_s3_a0.8', 'change': 1.981147530595266e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999994}
+{'gauge': 'diag_s4_a0.8', 'change': 2.0278980651386096e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999991}
+{'gauge': 'diag_s5_a0.8', 'change': 2.1049858939284242e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999997}
+{'gauge': 'diag_s6_a0.8', 'change': 2.0894877303564054e-15, 'bands': [1, 4], 'min_cos': 1.0}
+{'gauge': 'diag_s7_a0.8', 'change': 1.9844436834675273e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999989}
+{'gauge': 'diag_s8_a0.8', 'change': 2.0064250682292966e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999998}
+{'gauge': 'diag_s9_a0.8', 'change': 2.014210851014888e-15, 'bands': [1, 4], 'min_cos': 1.0000000000000002}
+{'gauge': 'diag_s10_a0.8', 'change': 1.955375385019419e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999998}
+{'gauge': 'diag_s11_a0.8', 'change': 1.9827884267340203e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999998}
+{'gauge': 'diag_s12_a0.8', 'change': 2.0384926458913624e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999996}
+{'gauge': 'diag_s13_a0.8', 'change': 2.134170000624644e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999998}
+{'gauge': 'diag_s14_a0.8', 'change': 1.995912747722839e-15, 'bands': [1, 4], 'min_cos': 1.0000000000000007}
+{'gauge': 'diag_s15_a0.8', 'change': 2.007291547100463e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999993}
+{'gauge': 'diag_s16_a0.8', 'change': 1.990213845085454e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999998}
+{'gauge': 'diag_s17_a0.8', 'change': 2.1222449549998862e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999998}
+{'gauge': 'diag_s18_a0.8', 'change': 1.946033807147164e-15, 'bands': [1, 4], 'min_cos': 0.9999999999999996}
+bands [1, 4] cosines to the factor-Gram trained plane [0.63812646 0.03343578] rel. distance of the two matrices 0.6195515725892219

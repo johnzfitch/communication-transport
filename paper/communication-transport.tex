@@ -1,0 +1,1690 @@
+% =============================================================================
+% Beyond the Communication Map: Polar Factorization and Gram-Invisible
+% Causal Structure in Transformers
+% John Zachary Fitch, Independent Researcher, zack@internetuniverse.org
+%
+% Build (etch-and-sketch v2.5.2):
+%     python3 reconcile.py     --repo <communication-transport clone> --out constants.json
+%     python3 verify_review.py --repo <communication-transport clone>
+%     python3 make_figures.py  --repo <communication-transport clone> --out figures \
+%         --kit-python <etch-and-sketch>/python
+%     ./build.sh communication-transport.tex
+%
+% The headline empirical constants are emitted by reconcile.py from the Parquet
+% tables of the pinned run; the rest are read from those tables directly; verify_review.py checks the mathematical and data invariants.
+% =============================================================================
+\documentclass[11pt,letterpaper]{article}
+\usepackage{etch-math}
+\usepackage{etch-schematic}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\escaptionregister{host}
+
+% A schematic plate and its caption are separate vertical objects, so TeX will
+% break between them if the plate ends near the bottom of a page.  Boxing the
+% pair makes them move together.
+\newenvironment{esplate}
+  {\par\addvspace{\medskipamount}\noindent\begin{minipage}{\linewidth}}
+  {\end{minipage}\par\addvspace{\medskipamount}}
+
+% Empirical claims get their own environment so that "Proposition" always means
+% "proved".  Tier-2 style, sharing the theorem counter so numbering interleaves.
+\makeatletter
+\theoremstyle{esmath-tier2}
+\newaliascnt{finding}{tcb@cnt@theorem}
+\newtheorem{finding}[finding]{Finding}
+\aliascntresetthe{finding}
+\makeatother
+\crefname{finding}{Finding}{Findings}
+\Crefname{finding}{Finding}{Findings}
+
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Str}{Str}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Herm}{Herm}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\atantwo}{atan2}
+\DeclareMathOperator{\Beta}{Beta}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Ad}{Ad}
+\newcommand{\J}{J}
+\newcommand{\Om}{\Omega}
+\newcommand{\Tp}{\mathcal{U}}
+\newcommand{\ip}[2]{\langle #1,\, #2\rangle}
+\newcommand{\Fro}{\mathrm{F}}
+\newcommand{\Real}{\mathbb{R}}
+\newcommand{\Cpx}{\mathbb{C}}
+\newcommand{\Quat}{\mathbb{H}}
+\newcommand{\Oct}{\mathbb{O}}
+\newcommand{\OP}{\Oct\mathrm{P}^{2}}
+\newcommand{\Mr}{M_{r}}
+\newcommand{\Mw}{M_{w}}
+\newcommand{\Gr}{G_{r}}
+\newcommand{\Hw}{H_{w}}
+\newcommand{\qh}{\hat q}
+\newcommand{\Kh}{\hat K}
+\newcommand{\Sb}{\overline{S}}
+\newcommand{\gibbs}{\Gamma_{\!\J}}
+\newcommand{\Hess}{g}
+
+\begin{document}
+
+\begin{center}
+\estitle{Beyond the Communication Map}\\[2pt]
+\estitle{Polar Factorization and Gram-Invisible Causal Structure in Transformers}\\[4pt]
+\essubtitle{An exact trace identity, a polar lift, and a causal test of the degrees of freedom that Gram statistics discard.}\\[10pt]
+{\large John Zachary Fitch}\\[2pt]
+{\footnotesize Independent Researcher \,\textperiodcentered\, \texttt{zack@internetuniverse.org} \,\textperiodcentered\, ORCID \href{https://orcid.org/0009-0007-7953-1531}{0009-0007-7953-1531}}\\[2pt]
+{\small 30 August 2026, revised December 2026}
+\end{center}
+
+\esrule
+
+\section*{Abstract}
+
+Wang's communication map takes a writer and a reader in a transformer, for example two attention heads, and
+scores the pair from the weights alone. The score is a coupling coefficient $C$ between $0$ and $1$. We show what
+$C$ is geometrically, and we test what it leaves out. Every writer and every reader has a Gram matrix, which says
+how strongly it writes or reads along each direction of the residual stream. Scale the two Grams to trace one, and
+call them $\qh$ for the reader and $\Kh$ for the writer. They are positive semidefinite matrices, that is, points
+in the closed cone of the Jordan algebra $\J=\Sym(d)$. Put $\Sb=P(\qh^{1/2})\Kh$, which for matrices is
+$\qh^{1/2}\Kh\qh^{1/2}$. We prove $C^{2}=\tr\Sb$ for arbitrary positive semidefinite Grams. On the open cone, where
+both Grams are invertible, the pair operator factors as $P(\qh^{1/2})P(\Kh^{1/2})=P(\Sb^{1/2})\mathcal{U}$. Here
+$\mathcal{U}\in\Aut(\J)$ is a rotation, and $C^{2}$ does not depend on it. So information is lost in two steps. The
+map from operators to Grams discards the fiber orientation, which tells apart the operators with the same Gram,
+and the scale. The map from the polar data to a trace discards the shape of $\Sb$ and its intrinsic rotation. If
+the writer is rotated at random, by the Haar law of the automorphism group, we recover the map's chance level
+$1/\rank\J$ and its covariance coefficient $1/\dim\J_{0}$ times the two centered purities.
+
+In the experiments, a Gibbs--Hessian energy separates sign flips, which no Gram can see, from flattening a head's
+spectrum and from deleting a plane of the stream. If we reverse the sign of a head's OV matrix, every Gram and
+every coupling stays the same, yet up to $92.3\%$ of the induction gain is destroyed. On the two Pythias, moves that
+keep the same Gram but are only as large as the flattening usually do as little damage as the flattening does. So
+the effect of the flip reflects its size as well as its direction. In two models the selected V-channel paths are
+more coherent, in their compact (rotation) part and in their order, than the medians of all twelve surrogate draws of
+the full pipeline. Twelve draws support rank bounds, not tail estimates. Calibrated searches find no
+community-specific Lie algebra. The pooled RW-PCA matrix, and the positional plane selected from it, change under
+factor gauges that leave the model function fixed. The positional plane deleted here is not selectively critical
+for induction.
+
+\section{Introduction}
+
+The components of a transformer communicate through a shared residual stream: one component writes a vector into it,
+and a later component reads it. Mechanistic interpretability has often mapped these connections circuit by circuit,
+beginning with the composition score of Elhage et al.~\cite{elhage2021}. Wang's communication map~\cite{wang2026}
+scores them all. Every causally eligible writer--reader pair gets one coefficient $C\in[0,1]$, computed from the
+weights. The map covers eighteen connection classes on a common null scale, and it recovers known induction
+circuits, communities, and a two-dimensional positional subspace. It is meant to show potential connectivity in
+weight space, that is, which pairs \emph{could} communicate, and not the traffic on a given input. We ask which
+geometric object this number comes from, and what is lost on the way to it.
+
+Here is the smallest example. A writer writes only along the unit vector $v$, and a reader reads only along the unit
+vector $u$. Then $C=|\cos\theta|$, where $\theta$ is the angle between $u$ and $v$: it is $1$ if they are parallel,
+$1/2$ at $60^\circ$, and $0$ if they are perpendicular. Now let the writer write $-v$ wherever it wrote $v$. The
+reader gets the opposite vector, and $C$ is the same as before.
+
+In general a head writes along many directions, with different strengths. Its Gram matrix records this, and the Grams
+of the writer and the reader are the complete input to Wang's coefficient. A Gram matrix is positive semidefinite, so
+it is also a point of a cone, the closed symmetric cone of a Euclidean Jordan algebra. This allows us to use polar
+transport. In the Gibbs-chart framework~\cite{fitch2026gibbs}, positive elements $(q,K)$ carry a canonical
+factorization $P(q^{1/2})P(K^{1/2})=P(S^{1/2})\Tp(q,K)$ into a positive radial factor and a compact automorphism. For
+matrices this is the ordinary polar decomposition of $q^{1/2}K^{1/2}$ into a positive matrix and a rotation. The
+coefficient $C$ is computed from the positive factor alone.
+
+The argument has four steps. First, $C^{2}$ is the Jordan trace of a normalized positive interaction element, for
+arbitrary positive semidefinite Grams. Second, many operators have the same Gram; together they are called a fiber. The Gram map removes an orthogonal
+degree of freedom from each head, and the trace after it removes most of the polar data of the pair. Only the polar
+decomposition of the pair operator can be inverted; the map from an ordered Gram pair cannot. Third, the Haar law of
+$\Aut(\J)$, which means a uniformly random automorphism, gives the null mean and covariance. This extends Wang's
+matrix calculation to every simple Euclidean Jordan carrier of rank at least two. Fourth, a causal intervention tests
+the first loss: if we reverse the sign of a writer's OV matrix, the model changes and every Gram-derived statistic
+stays fixed.
+
+Wang's Corollary~3 already proves that $C$ is invariant under orthogonal transformations and scalars, so we claim no
+novelty for sign blindness itself. The new point is that the invariance group, as stated, includes transformations
+that alter the model function, and that one of them has a large causal effect. The main experiment tests only the
+central element $-I$, which is the sign flip. A second run, on the two Pythias, tests other moves that fix the Gram,
+and finds that small ones usually do little damage.
+
+Sections~2--3 are background, and Section~9 says what the results cover and which experiments should come next.
+Empirical claims are set as \emph{Findings}; \emph{Proposition} and \emph{Theorem} are reserved for proved
+statements.
+
+\section{Background: the communication map}
+
+This section summarizes~\cite{wang2026}. We use the definitions as stated there and re-derive nothing.
+
+The residual stream has dimension $d$. Each attention head has four factors
+\[
+  W_{Q},W_{K},W_{V},W_{O}\in\Real^{d\times d_{\mathrm{head}}},
+\]
+and each of them reads or writes a $d_{\mathrm{head}}$-dimensional slice of the stream. The two products
+$W_{\mathrm{OV}}=W_{O}W_{V}^{\top}$, from what the head reads to what it writes, and
+$W_{\mathrm{QK}}=W_{Q}W_{K}^{\top}$, which gives the attention scores, are $d\times d$ matrices. The other components
+are the token embedding $W_{E}$, the learned positional embedding $W_{\mathrm{pos}}$ when present, the unembedding
+$W_{U}$, and the MLP neurons with their read and write rows. A writer with matrix $W$ and a reader with matrix $R$ are
+scored by Wang's coupling coefficient (his equation~(2))
+\begin{equation}\label{eq:wang-C}
+  C \;=\; \frac{\|RW\|_{\Fro}}{\|R\|_{\Fro}\,\|W\|_{\Fro}}\;\in[0,1].
+\end{equation}
+The numerator is the size of what gets through from the writer to the reader. The denominator is the most that could
+get through for two matrices of these sizes.
+
+For a pair of heads, $W$ is the writer's $W_{\mathrm{OV}}$. The reader has three channels: $R$ is $W_{\mathrm{QK}}$ for
+K-composition, $W_{\mathrm{QK}}^{\top}$ for Q-composition and $W_{\mathrm{OV}}$ for V-composition. So $C$ is exactly
+the composition score of Elhage et al. The same formula scores every one of the eighteen classes. In them the writer
+ranges over heads, neurons, and the token and positional embeddings, and the reader over heads on three channels,
+neurons and the unembedding. Wang's Proposition~1 writes
+\begin{equation}\label{eq:wang-cos}
+  C^{2}=\sum_{k,\ell}p_{k}q_{\ell}\cos^{2}\theta_{k\ell}
+\end{equation}
+over the reader's input directions and the writer's output directions. Here $p_{k},q_{\ell}$ are the fractions of
+squared weight carried on each direction, and $\theta_{k\ell}$ is the angle between them. So $C^2$ is a weighted
+average of squared cosines.
+
+Wang's Proposition~2 and Corollary~3 say that $C$ depends on the pair only through the Grams $G=R^{\top}R$ and
+$H=WW^{\top}$. So $C(\alpha R,\beta W)=C(R,W)$ for nonzero scalars, and $C(UR,WV)=C(R,W)$ for orthogonal $U,V$.
+Corollary~4 gives the range, Proposition~5 the universal chance level $1/d$ under a Haar rotation of either side, and
+Lemma~6 the exact rank-one law. The null variance is the degree-two moment of $\tr(GQHQ^{\top})$ for Haar-random $Q$.
+
+Edges are selected against each stratum's empirical null by a robust $z$-score at false-discovery rate
+$q=0.05$~\cite{efron2004,benjamini1995}. In the run, a stratum of head--head pairs is one channel at one \emph{span},
+which is the number of layers from the writer to the reader. The selected head--head subgraph is then split into
+communities by Louvain modularity~\cite{blondel2008}. An induction head continues a repeated text by copying what came
+next the first time. On GPT-2 the induction-concentrated community holds all five induction heads. If its outputs are
+frozen at their corpus means, $93.8\%$ of the induction gain is destroyed (Section~6.1 defines the gain).
+
+Wang's second application is reader--writer PCA. It pools the unit-trace Gram of every factor into one matrix,
+$S_{\mathrm{RW}}=\sum_{X}G_{X}/\tr G_{X}$ (his equation~(5)). The leading eigenvectors of this matrix are the global
+communication bands, and the ten leading bands are the candidate pool. His PosRatio (his equations~(6)--(7)) ranks the
+candidates by how position-specific they are, and the first two span a plane. Deleting this plane abolishes induction.
+It differs from the activation-PCA plane and from the outlier-dimension plane.
+
+Two points matter for what follows. First, the cosine in~\eqref{eq:wang-cos} is \emph{squared}. So the coefficient
+reads how well the principal directions of the reader and the writer align, without orientation. By construction it
+does not see the sign or the handedness with which either side occupies these directions. Second, the invariance in
+Corollary~3 is stated for arbitrary orthogonal $U,V$ of the appropriate sizes. If $W$ is a head's $d\times d$ composite
+$W_{\mathrm{OV}}$, the admissible $V$ includes elements of $O(d)$ that change the operator and the model's function.
+Wang reads these invariances as the appropriate blindness for a communication statistic, because the transformations
+he has in mind rotate a head's internal channels and are not visible on the residual stream. Section~6 shows that at
+least one element of the group as stated is visible on the residual stream and is causally required.
+
+The run reported here reproduces the map with the released statistical machinery on three models,
+\texttt{EleutherAI/pythia-70m}, \texttt{EleutherAI/pythia-160m} and \texttt{gpt2}. It uses all fourteen experiments,
+seed $0$, float64 weight geometry and float32 forward passes~\cite{fitchrepo}. It completed on one RTX~4090 in about
+$55$ minutes at $6.9$~GiB peak memory. The package test suite passes $13/13$, and the run recorded no stage-level
+exception. Dense and factored couplings agree to at most $4.7\times10^{-16}$ on sampled edges in every model. All seven
+GPT-2 anchors that can be compared directly agree with Wang (Table~\ref{tab:anchors}). The PosRatio-deletion result is
+excluded, because this run used a larger candidate pool (Section~8.1).
+
+The channel census has the same signature in all three models. We give the numbers in the order 70m/160m/gpt2.
+Q-composition is the most coupled channel, with $55.6/65.3/61.0\%$ of the head pairs above chance at $|z|\ge2$.
+K-composition follows with $43.3/50.2/55.1\%$. V-composition is anti-coupled: $71.7/63.0/65.5\%$ of the pairs are
+\emph{below} chance. The selected head--head edge counts are $55$, $939$ and $1{,}051$. Louvain modularity is
+$0.393/0.350/0.283$, with five labelled communities per model and an unassigned remainder of $16$, $20$ and $11$ heads.
+
+\begin{center}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lll}
+  \toprule
+  \estabhead{quantity (gpt2)} & \estabhead{this run} & \estabhead{Wang reference}\\
+  \midrule
+  selected head--head edges at FDR $q=0.05$ & $1{,}051$ & $\approx1{,}051$\\
+  K-composition above / below chance at $|z|\ge2$ & $55.1\%\,/\,33.7\%$ & $\approx55\%\,/\,\approx34\%$\\
+  behavioral induction heads sharing one community & $5$ of $5$ (L5H1, L5H5, L6H9, L7H10, L7H2) & $5$ of $5$\\
+  top K-composition writer into those heads & L4H11 & L4H11\\
+  induction-community mean-ablation, gain destroyed & $94.8\%$ & $\approx93.8\%$\\
+  outlier stream coordinates & $[447,138]$ & $[447,138]$\\
+  neuron wires beyond $|\cos|=0.2$ & $139{,}736$ (exact-Beta expectation $13.8$) & $\approx10^{5}$ ($\approx10^{1}$)\\
+  \bottomrule
+\end{tabular}}
+\captionof{table}{All seven GPT-2 anchors that can be compared directly agree. The PosRatio-plane deletion is left out, because this run selected its plane from twenty candidate bands and Wang specifies ten (Section~8.1).}\label{tab:anchors}
+\end{center}
+
+Heads are identified by their behavior on a corpus of repeated blocks, at two offsets. At the induction offset a head
+looks at the token after the previous copy of the current one, and at the duplicate-token offset it looks at the
+previous copy itself. On gpt2 the induction offset selects exactly the literature's five heads (L5H1 $.94$, L5H5
+$.92$, L6H9 $.91$, L7H10 $.89$, L7H2 $.82$). On 70m it selects L3H6 $.77$, L3H5 $.74$, L3H1 $.69$, L3H0 $.40$, L4H7
+$.33$, and on 160m L4H6 $.97$, L8H2 $.89$, L4H10 $.87$, L5H0 $.77$, L5H6 $.77$. The duplicate-token offset selects
+other heads, concentrated in early layers (L0H3 $.92$ on 70m, L1H10 $.79$ on 160m, L0H5 $.72$ on gpt2). On the Pythias
+these include the heads that turn out to feed the induction circuit. Both scores are stored, and the duplicate-token
+heads are recorded as their own labeled class.
+
+\section{Background: Gibbs charts and polar transport}
+
+This section fixes the conventions. It also states, by name and number, the results of the Gibbs chart
+paper~\cite{fitch2026gibbs} that we use. Nothing from that paper is re-proved.
+
+\subsection{Conventions}
+
+The product of two symmetric matrices is in general not symmetric, but $\tfrac12(xy+yx)$ is. With this product the
+symmetric matrices form a Jordan algebra. Keep them in mind as the example: the Grams of this paper are symmetric
+matrices, and the general definitions show which statements hold for other algebras too.
+
+Throughout, $\J$ is a Euclidean Jordan algebra: a finite-dimensional real vector space with a commutative bilinear
+product $x\circ y$ satisfying $(x^{2}\circ y)\circ x=x^{2}\circ(y\circ x)$, unital with unit $e$, and formally real,
+which means that $x^{2}+y^{2}=0$ only for $x=y=0$. We assume $\J$ simple, of rank $r$ and dimension $n$. The field is
+$\Real$ and the characteristic is zero, so the linear and quadratic formalisms coincide, and we write the formulas in
+the quadratic one.
+
+The quadratic representation is $P(x)=2L_{x}^{2}-L_{x^{2}}$ with $L_{x}y=x\circ y$. For symmetric matrices
+$P(a)x=axa$. This is McCrimmon's $U_{x}$~\cite{mccrimmon2004} in the normalization of Faraut and
+Kor\'anyi~\cite{faraut1994}, which is also that of the Gibbs chart paper, and it satisfies the fundamental formula
+$P(P(x)y)=P(x)P(y)P(x)$. The trace $\tr x$ is the sum of the eigenvalues of $x$ in its spectral decomposition, so
+$\tr e=r$. The trace form $\ip{x}{y}=\tr(x\circ y)$ is positive definite and associative, and every $L_{x}$ and $P(x)$ is
+self-adjoint for it.
+
+The symmetric cone $\Om$ is the interior of the set of squares, and $\overline{\Om}$ is its closure. For matrices these
+are the positive definite and the positive semidefinite ones. We have $P(a)\Om=\Om$ and
+$P(a)\overline\Om\subseteq\overline\Om$ for $a\in\Om$, and $P(a)e=a^{2}$. The trace-zero module is
+$\J_{0}=e^{\perp}=\ker\tr$. It has dimension $n-1$ and, for $r\ge2$, is an irreducible module for the automorphism
+group. $\Aut(\J)$ is the compact group of algebra automorphisms, and $\Str(\J)$ is the structure group of invertible $g$
+with $P(gx)=gP(x)g^{*}$. $\Aut(\J)$ is the stabilizer of $e$ in the linear automorphism group of the cone.
+
+In an orthonormal basis a symmetric matrix consists of its diagonal entries and, for each $i<j$, one number that stands
+at $(i,j)$ and at $(j,i)$. The Peirce decomposition is this splitting for a general $\J$. A Jordan frame is a complete
+system $(c_{1},\dots,c_{r})$ of orthogonal primitive idempotents. For matrices these are the projectors onto the lines
+of an orthonormal basis. The Peirce decomposition of the frame is $\J=\bigoplus_{i\le j}\J_{ij}$ with
+$\J_{ii}=\Real c_{i}$ and $\dim\J_{ij}=a$ for $i<j$. The number $a$ is the Peirce constant, so
+$n=r+\tfrac12r(r-1)a$. We call the spaces $\J_{ij}$ with $i<j$ the edges. The Peirce projections are $E_{ii}=P(c_{i})$
+and $E_{ij}=P(c_{i}+c_{j})-P(c_{i})-P(c_{j})$. They are orthogonal for the trace form, and $\tr$ vanishes on $\J_{ij}$
+for $i<j$.
+
+If an eigenvalue of $x$ is repeated, the primitive frame is not determined. What is determined is the coarse
+decomposition by the \emph{spectral idempotents} of $x$, which for a matrix are the projectors onto the whole
+eigenspaces. For this reason the Gibbs chart paper states its differential in the coarse decomposition. We call the
+algebra in which the data live the \emph{carrier}. In this paper it is
+\[
+  \J=\Sym(d),\qquad x\circ y=\tfrac12(xy+yx),\qquad P(a)x=axa,\qquad \ip{x}{y}=\tr(xy),\qquad e=I_{d},
+\]
+with $d$ the stream dimension ($512$ for pythia-70m, $768$ for pythia-160m and gpt2). Here the rank is $r=d$, the Peirce
+constant is $a=1$, $n=\tfrac12d(d+1)$, $\dim\J_{0}=\tfrac12(d-1)(d+2)$, $\Om$ is the cone of the positive-definite
+matrices and $\overline\Om$ that of the positive semidefinite ones. The automorphisms are the changes of orthonormal
+basis: $\Aut(\J)=\{x\mapsto RxR^{\top}:R\in O(d)\}\cong O(d)/\{\pm I\}$. We will need this quotient, because $R$ and $-R$
+induce the same Jordan automorphism.
+
+\subsection{The Gibbs chart}
+
+Softmax turns a list of real numbers into positive numbers with sum one. The Gibbs chart does the same for an element
+of $\J$, for example a symmetric matrix. It is the normalized Jordan exponential $\gibbs(x)=\exp x/\tr\exp x$
+(Definition~3.1 of the Gibbs chart paper), and the softmax is the case $\J=\Real^{n}$ (its Theorem~4.1). Its
+Theorem~3.2 proves that $\gibbs$ is a global chart of the open trace-one slice $\mathcal{B}^{\circ}=\{p\in\Om:\tr
+p=1\}$ of the cone. Adding a multiple of $e$ to $x$ does not change $\gibbs(x)$, and Theorem~5.1 singles the chart out
+by this property among separable spectral normalizers. Theorem~6.4, the Gibbs variational theorem, identifies
+$\gibbs(x)$ as the maximizer of $\ip{x}{p}+\mathcal{S}(p)$ over the slice, where $\mathcal{S}$ is the spectral
+entropy. So $\Lambda(x)=\log\tr\exp x$ and $-\mathcal{S}$ are Legendre dual. Corollary~6.7 gives the zero-temperature
+limits onto exposed faces. Section~8 uses it in the form ``a degenerate spectral neighborhood is a face''.
+
+We mostly use Theorem~7.10 and its Corollary~7.11. The theorem splits the differential of the chart along the coarse
+Peirce decomposition of the spectral idempotents, and the corollary gives the Hessian metric. The metric says how large
+a small change $h$ of $x$ is, and it has one term for a change of the eigenvalues and one for a turn of the eigenvectors.
+For a simple spectrum write $x=\sum_{i}\lambda_{i}c_{i}$, $w_{i}=e^{\lambda_{i}}/\sum_{k}e^{\lambda_{k}}$, and
+$h=\sum_{i}h_{i}c_{i}+\sum_{i<j}h_{ij}$ with $h_{ij}\in\J_{ij}$. Then
+\begin{equation}\label{eq:hessian}
+  \Hess_{x}(h,h)\;=\;\underbrace{\sum_{i}w_{i}h_{i}^{2}-\Bigl(\sum_{i}w_{i}h_{i}\Bigr)^{2}}_{\text{softmax covariance on the frame}}
+  \;+\;\underbrace{\sum_{i<j}\mathcal{L}(w_{i},w_{j})\,\|h_{ij}\|^{2}}_{\text{logarithmic-mean Peirce blocks}},
+\end{equation}
+where $\mathcal{L}(a,b)=(a-b)/(\log a-\log b)$ is the logarithmic mean and $\mathcal{L}(a,a)=a$. Corollary~7.11 states
+that $\Hess$ is a real-analytic Riemannian metric on $\J_{0}\cong\J/\Real e$ with kernel exactly $\Real e$. In the coarse
+form it is valid at every $x$. Its diagonal block is the softmax covariance, and its frame block is diagonal in the
+Peirce decomposition with logarithmic-mean weights.
+
+\subsection{Polar transport}
+
+An invertible matrix is a positive definite matrix times an orthogonal one. Polar transport makes the same split for the
+composite of two elements $q$ and $K$ of the cone. Proposition~9.1 of the Gibbs chart paper takes a family $A_{1},\dots,A_{m}\in\overline\Om$ with invertible sum
+$S=\sum_{j}A_{j}$ and normalizes it into $E_{j}=P(S^{-1/2})A_{j}$. These are positive elements that sum to $e$, and they are called effects. Its Theorem~9.2 takes
+$A_{j}=P(q^{1/2})k_{j}$ for a query $q\in\Om$ and keys with aggregate $K=\sum_{j}k_{j}\in\Om$. Then $S=P(q^{1/2})K$, and
+the theorem proves
+\begin{equation}\label{eq:transporter}
+  \Tp(q,K)\;:=\;P(S^{-1/2})P(q^{1/2})P(K^{1/2})\;\in\;\Aut(\J),
+  \qquad
+  P(q^{1/2})P(K^{1/2})\;=\;P(S^{1/2})\,\Tp(q,K).
+\end{equation}
+This is the left polar decomposition of the composite cone automorphism into a positive radial factor $P(S^{1/2})$ and a
+compact automorphism factor. We call $\Tp(q,K)$ the transporter. The theorem also gives the equivariance
+$\Tp(gq,gK)=g\,\Tp(q,K)\,g^{-1}$. It identifies $\Tp$ as the canonical cocycle $\kappa(g,x)=s_{gx}^{-1}gs_{x}$ at
+$g=P(q^{1/2})$, $x=K$, where $s_{x}=P(x^{1/2})$.
+
+The hypothesis $q,K\in\Om$ is used throughout that theorem, since $P(K^{1/2})$ and $P(S^{-1/2})$ must be invertible for
+the factorization to lie in the structure group at all. The Grams of real attention heads are not invertible, and
+Section~4.2 treats them separately.
+
+We also use the following statements. Proposition~9.5 shows that the radial--effect coordinates are a diffeomorphism
+$\Om^{m}\cong\Om\times\mathcal{E}^{\circ}_{m}(\J)$, where $\mathcal{E}^{\circ}_{m}(\J)$ is the set of $m$-tuples in $\Om$
+with sum $e$. For a query-induced family it records that the triple
+\begin{equation}\label{eq:triple}
+  \mathscr{T}(q,K)\;=\;\Bigl(\tfrac{S}{\tr S},\ \log\tr S,\ \Tp(q,K)\big|_{\J_{0}}\Bigr)
+\end{equation}
+reconstructs $S$ and hence the pair operator $g_{q,K}=P(S^{1/2})\Tp$. It does \emph{not} claim that the triple determines
+the ordered pair $(q,K)$, and Remark~\ref{rem:pairop} below shows that this is false.
+
+Proposition~9.6 is about a singular $S$. It normalizes inside the support face, which for matrices consists of the
+positive semidefinite matrices that live on the range of $S$: every $A_{j}$ lies in the face subalgebra
+$\J_{s}=V_{1}(s)$ of the support idempotent $s$, and in it $S$ is invertible. It states explicitly that this does not
+extend Theorem~9.2 for free. The support face moves with the data, so Theorem~9.2 applies within a fixed face and not
+across the stratification. Proposition~9.7 records that $\Tp(\mu q,\lambda K)=\Tp(q,K)$ for all $\mu,\lambda>0$, while
+$S$ scales by $\mu\lambda$. So the compact factor cannot see scale at all, and the radial factor carries it. Finally,
+Proposition~9.19 records that the trace pairing $\ip{p}{q}$ already separates configurations with identical individual
+spectra. In this sense a scalar readout retains relational information even after the covariant frame is gone.
+
+Theorem~9.11 is the infinitesimal form of the compact factor. Let $K=\sum_{i}\kappa_{i}c_{i}$, and let
+$h=\sum_{i<j}h_{ij}$ be a frame-tangent perturbation. Then the generator $\mathcal{A}_{K}$ of $\Tp$ factors as
+$\iota_{c}\circ M_{K}$. Here $\iota_{c}$ is a fixed injection, determined by the frame, of frame velocities into
+derivations, and $M_{K}$ is the diagonal \emph{spectral contrast filter}
+\begin{equation}\label{eq:filter}
+  \alpha_{ij}(K)\;=\;\frac{\sqrt{\kappa_{i}}-\sqrt{\kappa_{j}}}{2(\sqrt{\kappa_{i}}+\sqrt{\kappa_{j}})}
+  \;=\;\tfrac12\tanh\!\Bigl(\tfrac{\log\kappa_{i}-\log\kappa_{j}}{4}\Bigr).
+\end{equation}
+Its kernel is the sum of the Peirce edges on which $K$ shows no spectral contrast. For example, eigenvalues $4$ and $1$
+give $\alpha_{ij}=1/6$, and equal eigenvalues give $0$. Lemma~\ref{lem:edge-filter} below reproduces~\eqref{eq:filter} on
+the carrier, because the main theorem needs its diagonal/edge split. Theorem~9.15 (the exact additive moments for
+central-value routing), Corollary~9.22 (the Albert triality channels) and Theorem~9.24 (the transported-Peirce-projection
+kernels) are not used. Nothing in the content of the last one survives the trace.
+
+\subsection{What the Jordan version adds to the matrix statement}
+
+On $\J=\Sym(d)$ the core calculation is classical matrix algebra. The number $\tr(GH)$ is a Frobenius inner product. The
+compact factor is the orthogonal polar factor of the product of two positive square roots~\cite{higham2008,bhatia2007},
+and $C$ is the normalized Frobenius norm of this product. The Jordan formulation adds four statements that do not depend
+on the carrier: the Haar mean $1/\rank\J$ and covariance coefficient $1/\dim\J_{0}$; the rank-one law
+$\Beta(a/2,a(r-1)/2)$; a Peirce diagonal/edge split that stays canonical when eigenvalues repeat; and the Gibbs--Hessian
+spectral/frame metric used in Section~5. We claim no matrix-specific novelty for the trace calculation. Readers interested
+only in the empirical results may read Section~4 on $\Sym(d)$ throughout.
+
+\Needspace{20\baselineskip}
+\section{The trace identity and the two quotients}
+
+This section proves $C^{2}=\tr\Sb$ and follows what is lost on the way from two head operators to this number. There are
+two steps, the two quotients of the section title: from the operators to their Grams, and from the pair of Grams to a trace. Each
+step loses an orientation, and the two orientations are not the same. We define them first. The later subsections say what each step loses, derive
+the invisibility corollary and the Haar null, and express deletion as a Peirce compression.
+
+\subsection{Head operators, Gram states, and two orientation registers}
+
+A Gram matrix does not know everything about its operator. For example,
+\[
+  \begin{pmatrix}2&0\\0&1\end{pmatrix}
+  \qquad\text{and}\qquad
+  \begin{pmatrix}2&0\\0&1\end{pmatrix}\begin{pmatrix}0&-1\\1&0\end{pmatrix}=\begin{pmatrix}0&-2\\1&0\end{pmatrix}
+\]
+both have the Gram $\diag(4,1)$. They write along the same two directions with the same strengths, but they respond to
+different inputs.
+
+\begin{definition}[head operators, raw Grams, normalized states]\label{def:grams}
+A writer $w$ acts on the stream by a linear operator $\Mw\in\Real^{d\times d}$ (for a head, $\Mw=W_{O}W_{V}^{\top}$), and a reader $r$ on a channel by $\Mr\in\Real^{d\times d}$ (for K-composition $\Mr=W_{Q}W_{K}^{\top}$, for Q-composition $\Mr=W_{K}W_{Q}^{\top}$, for V-composition $\Mr=W_{O}W_{V}^{\top}$). The \emph{raw Grams} are $\Hw=\Mw\Mw^{\top}$ and $\Gr=\Mr^{\top}\Mr$, both in $\overline\Om\subset\Sym(d)$. The \emph{Gram states} are their unit-trace normalizations $\qh=\Gr/\tr\Gr$ and $\Kh=\Hw/\tr\Hw$, and the \emph{normalized interaction element} is
+\[
+  \Sb \;=\; P(\qh^{1/2})\Kh \;=\; \qh^{1/2}\Kh\,\qh^{1/2} \;\in\;\overline\Om .
+\]
+The element $\Sb$ is positive but need not have unit trace; Theorem~\ref{thm:trace-identity} identifies its trace with $C^{2}$.
+\end{definition}
+
+We keep the raw Gram and the Gram state apart throughout. The raw Grams carry scale and the states do not.
+Proposition~9.7 of~\cite{fitch2026gibbs} says that the compact factor cannot see the difference, so
+$\Tp(\Gr,\Hw)=\Tp(\qh,\Kh)$ whenever either side is defined.
+
+\begin{remark}[the Grams of real heads are singular]\label{rem:singular}
+For every head of every model in this run, $W_{O}$ and $W_{V}$ have $d_{\mathrm{head}}=64$ columns, so
+$\rank\Hw\le64$ and $\rank\Gr\le64$, while $d$ is $512$ or $768$. The Grams therefore lie in $\overline\Om$ and
+not in $\Om$: each has a zero eigenspace of dimension at least $448$ (70m) or $704$ (160m and gpt2). So
+$P(\Gr^{1/2})$ and $P(\Hw^{1/2})$ are singular. They are not elements of $\Str(\J)$, and the polar
+factorization~\eqref{eq:transporter} is not available on the raw pair.
+
+This bounds what may be claimed, in two ways. First, the Jordan frame of a head Gram is not determined on its nullspace,
+because any orthonormal basis of the kernel completes the frame. So statements about individual Peirce edges hold only
+modulo the stabilizer of the nullspace. Statements about a canonical transporter hold only modulo the group in
+Theorem~\ref{thm:trace-identity}(d), or after a declared support convention. Second, the run measures each pair on the
+union support of the two operators with an explicit ridge $\rho\in\{10^{-9},10^{-7},10^{-5}\}$. This is a declared
+regularization, and every statement below that uses the compact factor says which convention it is under. Proposition~9.6
+of the Gibbs chart paper meets the same boundary: it normalizes inside the support face and states that this does not
+extend Theorem~9.2 across the stratification.
+\end{remark}
+
+\begin{definition}[the two orientation registers]\label{def:orientation}
+Let $\pi(\Mw)=\Mw\Mw^{\top}$ be the writer Gram map. For every $\Mw$ in the fiber over $\Hw$, polar decomposition gives $\Mw=\Hw^{1/2}V$ with a unique partial isometry $V$ whose final space is $\operatorname{ran}\Hw$; the Gram determines that final space and nothing else about $V$. This $V$ is the writer's \emph{operator-fiber orientation}, and the reader's is defined symmetrically from $\Mr=U\Gr^{1/2}$. This is exactly the data destroyed by the Gram map. When $\Hw$ is invertible, $V\in O(d)$; the sign flip $\Mw\mapsto-\Mw$ negates it in every case. Separately, when $\qh,\Kh\in\Om$, the matrix polar decomposition $\qh^{1/2}\Kh^{1/2}=\Sb^{1/2}Q$ with $Q\in O(d)$ determines the Jordan automorphism $\Tp(\qh,\Kh)=\Ad(Q)$ of~\eqref{eq:transporter}; call $Q$ the \emph{intrinsic polar rotation} of the pair. It is a function of the two Gram states and is not a function of their trace pairing.
+\end{definition}
+
+We call the two orientations \emph{registers}. They are different objects and should not be mixed up. The
+operator-fiber orientation belongs to the operator and not to the cone point, so a Gram-based framework cannot
+represent it at all. The intrinsic polar rotation belongs to the pair of cone points and is exactly what polar
+transport computes. The sign shows the difference. Since $\Aut(\Sym(d))=O(d)/\{\pm I\}$, the algebra sees even the
+intrinsic rotation only up to sign. A sign change of the writer's fiber orientation is a change of the operator, and
+no automorphism-valued quantity sees it.
+
+\subsection{Trace identity and polar lift}
+
+Here is an example with $d=2$. Let the reader state be $\qh=\diag(\tfrac34,\tfrac14)$, and take two writer states,
+\[
+  \Kh=\begin{pmatrix}\tfrac12&0\\0&\tfrac12\end{pmatrix}
+  \qquad\text{and}\qquad
+  \Kh=\begin{pmatrix}\tfrac12&\tfrac14\\\tfrac14&\tfrac12\end{pmatrix}.
+\]
+Both give $\tr(\qh\Kh)=\tfrac12$, so both have the same $C$. In the first case $\qh$ and $\Kh$ commute, and the intrinsic
+rotation is $Q=I$. In the second case they do not, and $Q$ is a rotation by about $4^\circ$. The coefficient does not see
+this. Theorem~\ref{thm:trace-identity} says the same in general. Part (a) is the identity $C^{2}=\tr\Sb$, and it needs no
+invertible Grams. Part (b) says which part of the writer state counts: written in blocks along the eigenspaces of $\qh$,
+only the diagonal blocks. Part (c) is the polar factorization for invertible Grams, and part (d) says what is left of it
+for singular ones.
+
+\begin{theorem}{Closed-cone trace identity, open-cone polar lift}{trace-identity}
+Let $\J$ be a simple Euclidean Jordan algebra.
+\begin{enumerate}
+\item[(a)] (closed cone) For all $\qh,\Kh\in\overline\Om$ of unit trace, set $\Sb=P(\qh^{1/2})\Kh$. Then
+\[
+  \tr\Sb \;=\; \ip{\qh}{\Kh},
+  \qquad\text{and for the Grams of Definition~\ref{def:grams}}\qquad
+  \boxed{\,C^{2}\;=\;\tr\Sb\,}.
+\]
+Equivalently, before normalization, $C^{2}=\tr S/(\tr\Gr\,\tr\Hw)$ with $S=P(\Gr^{1/2})\Hw$. No invertibility is required, and the identity is exact for the singular Grams of Remark~\ref{rem:singular}.
+\item[(b)] (Peirce form) Let $E_{1},\dots,E_{s}$ be the spectral idempotents of $\qh$ with distinct eigenvalues $\gamma_{1},\dots,\gamma_{s}$, and decompose $\Kh$ along the coarse Peirce decomposition of $(E_{a})$. Then
+\[
+  \tr\Sb\;=\;\sum_{a}\gamma_{a}\,\tr\bigl(E_{a}\circ\Kh\bigr)\;=\;\sum_{a}\gamma_{a}\,\ip{E_{a}}{\Kh_{aa}},
+\]
+so the coefficient reads only the diagonal coarse Peirce components of the writer state in the reader's spectral decomposition; every off-diagonal component $\Kh_{ab}$, $a\ne b$, is annihilated. Using the coarse idempotents rather than a primitive frame is what makes the statement well posed when $\qh$ has repeated eigenvalues, the zero eigenvalue included.
+\item[(c)] (open-cone polar lift) If moreover $\qh,\Kh\in\Om$, then $\Tp(\qh,\Kh)\in\Aut(\J)$ and $P(\qh^{1/2})P(\Kh^{1/2})=P(\Sb^{1/2})\Tp(\qh,\Kh)$ as in~\eqref{eq:transporter}, and $C^{2}$ is independent of $\Tp(\qh,\Kh)$. On the carrier $\J=\Sym(d)$, with $Q$ as in Definition~\ref{def:orientation} and $U,V$ the fiber orientations of an invertible reader and writer,
+\[
+  \Mr\Mw\;=\;U\,S^{1/2}\,Q\,V,\qquad S=\Gr^{1/2}\Hw\Gr^{1/2},
+\]
+so that $\|\Mr\Mw\|_{\Fro}^{2}=\tr S$: the Frobenius norm is bi-orthogonally invariant and reads none of the three orthogonal factors. Moreover $Q=I$ if and only if $\Gr$ and $\Hw$ commute, if and only if the off-diagonal components of (b) vanish; at the level of $\Aut(\J)$ the corresponding statement is $[Q]=[I]$ in $O(d)/\{\pm I\}$.
+\item[(d)] (singular case) For $\qh,\Kh\in\overline\Om\setminus\Om$ the identity in (a) stands, while the compact factor is defined only after a declared convention: either on the active supports, where $\Gr^{1/2}\Hw^{1/2}$ has a polar decomposition whose partial isometry is determined on $\ker(\Gr^{1/2}\Hw^{1/2})^{\perp}$ and whose extension to the complement is arbitrary, or through a ridge family $\qh_{\rho}=\qh+\rho e$, $\Kh_{\rho}=\Kh+\rho e$, for which (c) applies at every $\rho>0$ and the conclusions are stated modulo the orthogonal transformations of $\ker(\Gr^{1/2}\Hw^{1/2})$ as $\rho\downarrow0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\step{closed cone} It is an algebraic identity that $P(a)$ is self-adjoint for the trace form, and $P(\qh^{1/2})e=\qh$. So
+$\tr\Sb=\ip{P(\qh^{1/2})\Kh}{e}=\ip{\Kh}{P(\qh^{1/2})e}=\ip{\Kh}{\qh}$. We also need
+$P(a)\overline\Om\subseteq\overline\Om$ for $a\in\overline\Om$. To see this, approximate $a$ by $a+\varepsilon e\in\Om$ and
+let $\varepsilon\downarrow0$; $P$ is continuous and $\overline\Om$ is closed. On the matrix carrier,
+$\|\Mr\Mw\|_{\Fro}^{2}=\tr(\Mw^{\top}\Mr^{\top}\Mr\Mw)=\tr(\Gr\Hw)=\ip{\Gr}{\Hw}$, while $\|\Mr\|_{\Fro}^{2}=\tr\Gr$ and
+$\|\Mw\|_{\Fro}^{2}=\tr\Hw$. Division gives $C^{2}=\ip{\qh}{\Kh}=\tr\Sb$.
+
+\step{Peirce form} By linearity $\ip{\qh}{\Kh}=\sum_{a}\gamma_{a}\ip{E_{a}}{\Kh}$, and
+$\ip{E_{a}}{\Kh}=\ip{E_{a}\circ e}{\Kh}=\tr(E_{a}\circ\Kh)$. The coarse Peirce spaces are mutually orthogonal for the trace
+form, and $\ip{E_{a}}{\Kh_{bc}}=0$ unless $b=c=a$. So only the diagonal blocks contribute. The spectral idempotents are
+determined by $\qh$ alone, so we never choose a primitive frame inside a repeated eigenspace.
+
+\step{open-cone lift} Theorem~9.2 of~\cite{fitch2026gibbs} says that $\Tp(\qh,\Kh)\in\Aut(\J)$ and
+that~\eqref{eq:transporter} is the polar decomposition of the pair operator. The short reason is this. Each factor lies in
+the linear automorphism group of the cone, and
+$\Tp(\qh,\Kh)e=P(\Sb^{-1/2})P(\qh^{1/2})\Kh=P(\Sb^{-1/2})\Sb=e$. The stabilizer of $e$ in this group is $\Aut(\J)$. That
+$C^{2}$ is independent of $\Tp$ is (a), in which $\Tp$ does not appear.
+
+On $\Sym(d)$, $P(a)x=axa$ gives $\Tp(\qh,\Kh)x=QxQ^{\top}$ with $Q=\Sb^{-1/2}\qh^{1/2}\Kh^{1/2}$. Since
+$QQ^{\top}=\Sb^{-1/2}\qh^{1/2}\Kh\qh^{1/2}\Sb^{-1/2}=I$, we have $Q\in O(d)$, and $\qh^{1/2}\Kh^{1/2}=\Sb^{1/2}Q$ is the
+matrix polar decomposition. With Definition~\ref{def:orientation},
+$\Mr\Mw=U\Gr^{1/2}\Hw^{1/2}V=US^{1/2}QV$, and the orthogonal factors on either side do not change $\|\Mr\Mw\|_{\Fro}$.
+
+It remains to see when $Q=I$. If $\Gr$ and $\Hw$ commute, then $\Gr^{1/2}\Hw^{1/2}$ is a product of commuting positive
+definite matrices, so it is itself positive definite. The positive polar factor of a positive definite matrix is the
+matrix. So $\Sb^{1/2}=\qh^{1/2}\Kh^{1/2}$ and $Q=I$. Conversely, $Q=I$ makes $\qh^{1/2}\Kh^{1/2}$ symmetric. This forces
+$\qh^{1/2}$ and $\Kh^{1/2}$ to commute, and then $\Gr$ and $\Hw$ commute. In the spectral decomposition of $\qh$ this means
+that the off-diagonal blocks in (b) vanish. The representative $-I$ cannot occur, since $-\Sb^{1/2}$ is negative definite
+and no polar positive factor is. Only the \emph{automorphism} $\Ad(Q)$ is blind to the sign.
+
+\step{singular case} The proof of (a) did not use invertibility. The compact factor has the polar form
+\[
+  \Gr^{1/2}\Hw^{1/2}=S^{1/2}V',
+\]
+where $V'$ is a partial isometry from $\ker(\Gr^{1/2}\Hw^{1/2})^{\perp}$ onto $\operatorname{ran}S^{1/2}$. It is unique
+there, and its extension to the complement is arbitrary. The ridge states satisfy $\qh_{\rho},\Kh_{\rho}\in\Om$ for every
+$\rho>0$, so (c) applies at each $\rho$. By continuity every limit point $W$ of the rotations $Q$ of (c) as
+$\rho\downarrow0$ is orthogonal with $\Gr^{1/2}\Hw^{1/2}=S^{1/2}W$, so $W$ is one of the extensions of $V'$. Two of these
+differ by an orthogonal transformation of $\ker(\Gr^{1/2}\Hw^{1/2})$. This kernel contains the common nullspace of the two
+Grams and can be larger.
+\end{proof}
+
+\subsection{What is invertible, and what is not}
+
+\begin{remark}[the pair operator, not the pair]\label{rem:pairop}
+Write $g_{\qh,\Kh}=P(\qh^{1/2})P(\Kh^{1/2})$ for the pair operator. The information flows as follows:
+\[
+  (\Mr,\Mw)\;\twoheadrightarrow\;(\qh,\Kh)\;\twoheadrightarrow\;g_{\qh,\Kh}
+  \;\overset{\text{polar}}{\longleftrightarrow}\;(\Sb,\Tp)\;\twoheadrightarrow\;C^{2}.
+\]
+Only the polar arrow is invertible, and it gives back the \emph{pair operator}, not the ordered pair of cone states. The
+map from pairs to $g$ is not injective, neither before nor after trace normalization. For raw positive pairs, scaling
+$q\mapsto\mu q$, $K\mapsto K/\mu$ leaves both $P(q^{1/2})K$ and $P(q^{1/2})P(K^{1/2})$ fixed. If we also carry the two
+traces, this ambiguity is gone, but the two states can still be exchanged: if distinct unit-trace states $\qh$ and $\Kh$
+commute, then $\qh^{1/2}\Kh\qh^{1/2}=\Kh^{1/2}\qh\Kh^{1/2}$ and $Q=I$ in both orders. So $(\qh,\Kh)$ and $(\Kh,\qh)$ have
+identical polar data.
+
+On $\Sym(d)$ the ambiguity can be written down. The operator $g$ fixes $M=q^{1/2}K^{1/2}$ up to a sign, and the sign is
+settled because $M$ has positive eigenvalues. Suppose that these eigenvalues are distinct, and write $M=X\Lambda X^{-1}$.
+Then the factorizations $M=AB$ into positive definite $A,B$ are exactly $A=XDX^{\top}$,
+$B=X^{-\top}D^{-1}\Lambda X^{-1}$ with $D$ positive diagonal. The reason is that symmetry of $B=A^{-1}M$ says
+$MA=AM^{\top}$, so $X^{-1}AX^{-\top}$ commutes with $\Lambda$. The raw pairs with the same $g$ therefore form a $d$-parameter family, and fixing the
+two traces imposes only two equations on it. The triple~\eqref{eq:triple} of Proposition~9.5 is lossless for the pair
+operator and the normalized effect family, and not for the ordered cone pair. To recover $\Mr\Mw$ we also need the two
+fiber orientations, which are not functions of the Grams.
+\end{remark}
+
+\begin{remark}[what the coefficient keeps]\label{rem:keeps}
+The Gram quotient $(\Mr,\Mw)\mapsto(\Gr,\Hw)$ discards the operator-fiber orientations of
+Definition~\ref{def:orientation}. Nothing downstream of it can see them, the transporter included. The trace $\tr\Sb$ then
+discards the shape of $\Sb$ and the intrinsic polar rotation $Q$. Something survives both steps. By Wang's Proposition~1 it
+is exactly the weighted sum of squared cosines~\eqref{eq:wang-cos}, the \emph{orientation-even} overlap of the reader's and
+writer's principal subspaces. By Proposition~9.19 of~\cite{fitch2026gibbs} a trace pairing of this kind already separates
+configurations with identical individual spectra.
+
+It is therefore too coarse to say that the coefficient is blind to orientation. It retains unoriented alignment, and it discards
+oriented information twice, at the Gram step and at the trace step. The experiments of Sections~6 and~7 show that
+information discarded at each step can be measured, and that what the first step discards is causally required by the
+circuits tested.
+\end{remark}
+
+\begin{esplate}
+\begin{schemfigure}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \pgfmathsetseed{11}
+  \eshandbox{1.2}{3.4}{1.1}{0.52}{\footnotesize $\Mr,\ \Mw$}
+  \node[lbl,font=\schemlabel\scriptsize] at (1.2,2.68){head operators};
+  \eshandbox{4.4}{3.4}{1.0}{0.52}{\footnotesize $\qh,\ \Kh$}
+  \node[lbl,font=\schemlabel\scriptsize] at (4.4,2.68){Gram states};
+  \eshandbox{7.3}{3.4}{0.7}{0.52}{\footnotesize $g$}
+  \node[lbl,font=\schemlabel\scriptsize] at (7.3,2.68){pair operator};
+  \eshandbox{10.3}{3.4}{1.0}{0.52}{\footnotesize $\bigl(\Sb,\ \Tp\bigr)$}
+  \node[lbl,font=\schemlabel\scriptsize] at (10.3,2.68){polar coordinates};
+  \eshandbox{13.2}{3.4}{0.7}{0.52}{\footnotesize $C^{2}$}
+  \node[lbl,font=\schemlabel\scriptsize] at (13.2,2.68){the scalar map};
+  \eshandedge[hand arrow]{2.35,3.4}{3.35,3.4}
+  \node[lbl,font=\scriptsize] at (2.85,3.78){Gram};
+  \eshandedge[hand arrow]{5.45,3.4}{6.55,3.4}
+  \node[lbl,font=\scriptsize] at (6.0,3.78){pair};
+  \eshandedge[hand arrow]{8.05,3.4}{9.25,3.4}
+  \node[lbl,font=\scriptsize] at (8.65,3.78){polar};
+  \eshandedge[hand arrow]{11.35,3.4}{12.45,3.4}
+  \node[lbl,font=\scriptsize] at (11.9,3.78){$\tr$};
+  \node[lbl,font=\schemlabel\scriptsize] at (2.85,1.85){not injective};
+  \node[lbl,font=\scriptsize] at (2.85,1.42){loses fiber + scale};
+  \eshandedge[hand]{2.85,2.12}{2.85,3.10}
+  \node[lbl,font=\schemlabel\scriptsize] at (6.0,1.85){not injective};
+  \node[lbl,font=\scriptsize] at (6.0,1.42){loses the pair};
+  \eshandedge[hand]{6.0,2.12}{6.0,3.10}
+  \node[lbl,font=\schemlabel\scriptsize] at (8.9,1.85){invertible};
+  \node[lbl,font=\scriptsize] at (8.9,1.42){(Prop.\ 9.5)};
+  \eshandedge[hand]{8.65,2.12}{8.65,3.10}
+  \node[lbl,font=\schemlabel\scriptsize] at (11.9,1.85){not injective};
+  \node[lbl,font=\scriptsize] at (11.9,1.42){loses shape + $\Tp$};
+  \eshandedge[hand]{11.9,2.12}{11.9,3.10}
+  \node[lbl,font=\scriptsize] at (7.2,0.55){$g=P(\qh^{1/2})P(\Kh^{1/2})=P(\Sb^{1/2})\,\Tp$, \qquad $C^{2}=\tr\Sb$};
+\end{tikzpicture}
+\end{schemfigure}
+\eshostcap{FIG.\ 1}{From two head operators to one number, read from left to right. Only the polar decomposition is invertible, and it gives back the pair operator $g$, not the ordered Gram pair. The first map discards operator-fiber orientation and scale. Even after normalization a whole family of pairs shares one $g$; the simplest instance is the exchange of two distinct commuting states. The final trace retains only $C^{2}=\tr\Sb$ and discards the shape of $\Sb$ and the intrinsic rotation. Sections~6 and~7 test information omitted at the first and final maps.}
+\end{esplate}
+
+The next lemma starts at $q=I$, changes $q$ a little, and asks which part of the change moves the trace and which part
+moves the rotation. It works in the eigenbasis of $K$. To first order, the diagonal entries of the change move the
+trace, and an off-diagonal entry turns $Q$ if the two eigenvalues of $K$ are different.
+
+\begin{lemma}[edge components generate the intrinsic rotation; carrier form of Theorem~9.11]\label{lem:edge-filter}
+On $\J=\Sym(d)$ let $K=\diag(\kappa_{1},\dots,\kappa_{d})\in\Om$ and $q=I+\varepsilon h$ with $h$ symmetric. Then the orthogonal factor satisfies $Q(\varepsilon)=I+\varepsilon\Omega+O(\varepsilon^{2})$ with $\Omega$ skew and
+\[
+  \Omega_{ij}=-\alpha_{ij}(K)\,h_{ij}\quad(i\ne j),\qquad \Omega_{ii}=0,
+  \qquad \alpha_{ij}(K)=\tfrac12\tanh\!\Bigl(\tfrac{\log\kappa_{i}-\log\kappa_{j}}{4}\Bigr),
+\]
+while $\tr S(\varepsilon)=\tr K+\varepsilon\sum_{i}\kappa_{i}h_{ii}+O(\varepsilon^{2})$. The diagonal components of the perturbation move the trace register and not the intrinsic rotation; the off-diagonal components move the intrinsic rotation and not the trace register.
+\end{lemma}
+
+\begin{proof}
+Write $A=q^{1/2}K^{1/2}=(I+\tfrac{\varepsilon}{2}h)K^{1/2}+O(\varepsilon^{2})$. We look for
+$A=(K^{1/2}+\varepsilon\Sigma)(I+\varepsilon\Omega)+O(\varepsilon^{2})$ with $\Sigma$ symmetric and $\Omega$ skew. The
+first-order terms give $\tfrac12hK^{1/2}=\Sigma+K^{1/2}\Omega$, and entrywise
+$\tfrac12h_{ij}\kappa_{j}^{1/2}=\Sigma_{ij}+\kappa_{i}^{1/2}\Omega_{ij}$. Since $\Sigma$ is symmetric and $\Omega$ is skew,
+$\Omega_{ij}(\kappa_{i}^{1/2}+\kappa_{j}^{1/2})=\tfrac12h_{ij}(\kappa_{j}^{1/2}-\kappa_{i}^{1/2})$. Here
+$(\sqrt{\kappa_{i}}-\sqrt{\kappa_{j}})/(2(\sqrt{\kappa_{i}}+\sqrt{\kappa_{j}}))=\alpha_{ij}(K)$ is the identity
+of~\eqref{eq:filter}. The diagonal gives $\Omega_{ii}=0$. For the trace,
+$S=AA^{\top}=K+\tfrac{\varepsilon}{2}(hK+Kh)+O(\varepsilon^{2})$ and $\tr(hK)=\sum_{i}\kappa_{i}h_{ii}$.
+\end{proof}
+
+\subsection{Three group actions, and which one the experiments use}
+
+We can multiply a writer on the right, or a reader on the left, by any orthogonal matrix, and the Grams
+stay the same.
+
+\begin{corollary}[Gram invariance]\label{cor:invisible}
+Let $R,R'\in O(d)$. Under $\Mw\mapsto\Mw R$ and $\Mr\mapsto R'\Mr$ the Grams $\Gr,\Hw$, hence the coupling $C$, the interaction element $\Sb$, the intrinsic rotation $Q$, the Gibbs coordinates of $\qh,\Kh$ and the Hessian~\eqref{eq:hessian} at those states, are all unchanged. In particular this holds for the sign flip $\Mw\mapsto-\Mw$, which negates the writer's fiber orientation.
+\end{corollary}
+
+\begin{proof}
+$(\Mw R)(\Mw R)^{\top}=\Hw$ and $(R'\Mr)^{\top}(R'\Mr)=\Gr$; every listed quantity is a function of $(\Gr,\Hw)$.
+\end{proof}
+
+This is Wang's Corollary~3 in the present notation, and we claim no novelty for it. Wang states $C(UR,WV)=C(R,W)$ for
+orthogonal $U,V$, and for a head, where $W$ is the $d\times d$ composite $W_{\mathrm{OV}}$, the admissible $V$ ranges over
+$O(d)$. Sign blindness follows from that, or from the scalar invariance with $\beta=-1$. Three
+different group actions are called ``gauge'' at times, and it is worth separating them (Table~\ref{tab:actions}).
+
+\begin{center}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lll}
+  \toprule
+  \estabhead{action} & \estabhead{preserves} & \estabhead{example in this paper}\\
+  \midrule
+  model-gauge orbit & the model function, hence all behavior & the function-preserving factor gauges of Section~8\\
+  Gram fiber & the Gram state, hence every statistic on it & the sign flip of Section~6\\
+  intrinsic rotation & neither; it is a coordinate on the pair & $\Tp$, the compact factor of $g$\\
+  \bottomrule
+\end{tabular}}
+\normalsize
+\captionof{table}{The three actions, kept apart throughout. A model gauge changes factor coordinates and nothing observable. A Gram-fiber move changes the model function and leaves Wang's statistic bit-identical. The intrinsic rotation is not a symmetry at all; it is a coordinate of the pair.}\label{tab:actions}
+\end{center}
+
+Wang reads the invariance as the appropriate blindness for a communication statistic, because the transformations he has in
+view are internal to a head and are invisible on the residual stream. The second row of Table~\ref{tab:actions} is the case
+that this reading does not cover: those transformations are invisible to the statistic and visible to the model. Section~6
+measures one of them.
+
+\subsection{The null law is the Haar law of the automorphism group}
+
+How large is $C^{2}$ if the reader and the writer have nothing to do with each other? Take two lines in the plane at a
+uniformly random angle $\theta$. Then $C^{2}=\cos^{2}\theta$ has mean $\tfrac12$ and variance $\tfrac18$. In general we keep
+one Gram, turn the other by a random automorphism, and ask for the mean and the variance. The mean is $1/\rank\J$ for all
+Grams. The variance is a constant of the algebra times one factor for each Gram, its \emph{centered purity}, which is $0$
+for a Gram proportional to $e$ and largest for a Gram of rank one. For the two lines in the plane the constant and the two
+purities are all $\tfrac12$, and their product is $\tfrac18$.
+
+\begin{proposition}{Haar null: chance level and covariance coefficient}{haar-law}
+Let $\J$ be simple of rank $r\ge2$ and dimension $n$, with $\Aut(\J)^{\circ}$ acting irreducibly on $\J_{0}$, and let $k$ be Haar-distributed there. For $q,K\in\overline\Om$ with positive traces write $q=\tfrac{\tr q}{r}e+q_{0}$ and $K=\tfrac{\tr K}{r}e+K_{0}$ with $q_{0},K_{0}\in\J_{0}$. Then
+\[
+  \mathbb{E}_{k}\left[\frac{\ip{q}{kK}}{\tr q\,\tr K}\right]=\frac1r,
+  \qquad
+  \Var_{k}\left[\frac{\ip{q}{kK}}{\tr q\,\tr K}\right]
+  =\frac{1}{\dim\J_{0}}\cdot\frac{\|q_{0}\|^{2}}{(\tr q)^{2}}\cdot\frac{\|K_{0}\|^{2}}{(\tr K)^{2}},
+\]
+equivalently, with the centered purities written out,
+\[
+  \Var_{k}\left[\frac{\ip{q}{kK}}{\tr q\,\tr K}\right]
+  =\frac{1}{\dim\J_{0}}\left(\frac{\|q\|^{2}}{(\tr q)^{2}}-\frac1r\right)\left(\frac{\|K\|^{2}}{(\tr K)^{2}}-\frac1r\right).
+\]
+For $\J=\Sym(d)$ with $d\ge2$ this is Wang's null exactly: the chance level is $1/d=1/\rank\J$, his Proposition~5, and $1/\dim\J_{0}=2/((d-1)(d+2))$ is his Weingarten prefactor, multiplied by the two centered purities that his variance also carries. If $c,c'$ are primitive idempotents and $k$ is Haar, then $\ip{c}{kc'}\sim\Beta\bigl(\tfrac{a}{2},\tfrac{a(r-1)}{2}\bigr)$ with $a$ the Peirce constant.
+\end{proposition}
+
+\begin{proof}
+Automorphisms fix $e$ and preserve the trace form, so $k\J_{0}=\J_{0}$ and
+$\ip{q}{kK}=\tfrac{\tr q\tr K}{r}+\ip{q_{0}}{kK_{0}}$, using $\ip{e}{e}=r$ and $\J_{0}\perp e$. The compact group has no
+nonzero invariant vector in $\J_{0}$, so $\mathbb{E}_{k}\ip{q_{0}}{kK_{0}}=0$, and this gives the mean.
+
+For the second moment, let $T$ be the average over $k$ of the rank-one operators $x\mapsto\ip{kK_{0}}{x}\,kK_{0}$ on
+$\J_{0}$, so that $\mathbb{E}_{k}\ip{q_{0}}{kK_{0}}^{2}=\ip{q_{0}}{Tq_{0}}$. The operator $T$ is symmetric and commutes with
+the group, so its eigenspaces are invariant. By irreducibility $T$ is a scalar, and its trace is $\|K_{0}\|^{2}$. So
+$\mathbb{E}_{k}\ip{q_{0}}{kK_{0}}^{2}=\|q_{0}\|^{2}\|K_{0}\|^{2}/\dim\J_{0}$. Dividing by $(\tr q\tr K)^{2}$ gives the first
+display, and $\|q_{0}\|^{2}=\|q\|^{2}-(\tr q)^{2}/r$ gives the second. For $\Sym(d)$, $SO(d)$ acts irreducibly on traceless
+symmetric matrices for $d\ge2$, and $\dim\J_{0}=\tfrac12d(d+1)-1=\tfrac12(d-1)(d+2)$.
+
+For the Beta law, $\Aut(\J)^{\circ}$ acts transitively on the primitive idempotents, and their set is a compact rank-one
+symmetric space of dimension $a(r-1)$. On it $\ip{c}{c'}=\cos^{2}\delta$ depends only on the geodesic distance $\delta\in[0,\pi/2]$ from $c$. In geodesic
+polar coordinates the invariant measure has radial density proportional to $\sin^{a(r-1)-1}\delta\cos^{a-1}\delta$ by the
+root multiplicities of a rank-one space~\cite[Ch.~I]{helgason2000}. The substitution $t=\cos^{2}\delta$ converts this to a
+density proportional to $t^{a/2-1}(1-t)^{a(r-1)/2-1}$.
+\end{proof}
+
+\begin{remark}[what is universal and what is not]\label{rem:variance}
+The coefficient $1/\dim\J_{0}$ is universal. It is the isotropic covariance constant of the traceless module, and it does
+not depend on the two states. The variance is not universal, because the centered purities enter: a pair of nearly
+isotropic states has a null variance far below that of a pair of nearly rank-one states with the same traces. The run
+also computes a theoretical $z$-score for each pair from the two purities. It selects the edges by the empirical one of
+Section~2. To say ``the variance is $1/\dim\J_{0}$'' without the purities is wrong, and it would flatten the
+census's own stratification.
+\end{remark}
+
+\Needspace{15\baselineskip}
+\begin{center}
+\begin{tabular}{llll}
+  \toprule
+  \estabhead{carrier $\J$} & \estabhead{$a$} & \estabhead{rank-one law} & \estabhead{status here}\\
+  \midrule
+  $\Sym(d,\Real)$ & $1$ & $\Beta(\tfrac12,\tfrac{d-1}{2})$ & the carrier of this paper; Wang's Lemma~6\\
+  $\Herm(d,\Cpx)$ & $2$ & $\Beta(1,d-1)$ & not realized by a real transformer weight Gram\\
+  $\Herm(d,\Quat)$ & $4$ & $\Beta(2,2d-2)$ & not realized\\
+  $H_{3}(\Oct)$, i.e. $\OP$ & $8$ & $\Beta(4,8)$ & synthetic Jordan specialization only\\
+  \bottomrule
+\end{tabular}
+\captionof{table}{The rank-one chance law $\Beta(a/2,a(r-1)/2)$ of Proposition~\ref{prop:haar-law} across the simple carriers of Hermitian matrices. The other simple carriers of rank at least two are the spin factors $\Real\oplus\Real^{k}$, $k\ge2$, with $r=2$ and $a=k-1$~\cite[Ch.~V]{faraut1994}. The exceptional row is a specialization of the same formula and is \emph{not} an empirical claim: nothing in this run supplies an octonionic carrier, and Section~7.2 reports the search that failed to find one.}\label{tab:beta}
+\end{center}
+
+\subsection{Deletion is a Peirce compression}
+
+To delete a subspace of the stream from a writer, we project the writer's output onto the orthogonal complement. On the
+Gram this keeps one diagonal block and sets the rest to zero.
+
+\begin{proposition}{Deletion is a Peirce compression}{peirce-deletion}
+On $\J=\Sym(d)$ let $\Pi$ be the orthogonal projector onto a $k$-dimensional stream subspace and put $E=\Pi$, $E'=I-\Pi$. Deleting the subspace from a writer, $\Mw\mapsto E'\Mw$, sends the writer Gram to
+\[
+  \Hw\;\longmapsto\;E'\Hw E'=P(E')\Hw,
+\]
+the Peirce compression of the Gram onto $V_{1}(E')=V_{0}(E)$. Deleting the head itself is the case $E=e_{w}$, the support idempotent of $\Hw$, for which $P(e-e_{w})\Hw=0$.
+\end{proposition}
+
+\begin{proof}
+$(E'\Mw)(E'\Mw)^{\top}=E'\Hw E'=P(E')\Hw$, and $P(E')$ is the Peirce projection onto $V_{1}(E')$. If $e_{w}\Hw=\Hw$ then $(I-e_{w})\Hw(I-e_{w})=0$.
+\end{proof}
+
+The proposition is about the weights, and there it is exact. The behavioral experiments of Sections~6 and~8 delete a head
+by mean ablation in the forward pass. This is the counterpart on the activation side, and it is not the same operation.
+
+\section{The operator bundle over Gram states}
+
+\subsection{The prediction, and which parts of it are exact}
+
+All operators with the same Gram form the fiber over this Gram. An intervention on a head can move along the fiber, and
+then the Gram does not change. Or it changes the Gram, and then it can change the eigenvalues, the eigenvectors, or both.
+The Hessian metric~\eqref{eq:hessian} tells these cases apart: it has one term for the eigenvalues, which we call spectral,
+and one for the eigenvectors, which we call frame.
+
+\begin{definition}[baseline Hessian-metric energy]\label{def:energy}
+For a Gram state $x\in\overline\Om$ with ridge $\rho>0$, let $\xi=\log(x+\rho e)$ centered to trace zero, and let $\xi'$ be the same for the intervened state $x'$. The displacement is $h=\xi'-\xi$, and its \emph{baseline Hessian-metric energy} is $\Hess_{\xi}(h,h)$ from~\eqref{eq:hessian}, evaluated at the pre-intervention state and split into the \emph{spectral energy} (softmax-covariance term) and the \emph{frame energy} (logarithmic-mean term).
+\end{definition}
+
+This is a local quadratic energy at the baseline, not the integrated Riemannian distance between the two states, because the
+metric of Corollary~7.11 varies along any path joining them. A deletion changes the support, and there the energy depends on
+the ridge. We therefore say ``baseline Hessian-metric energy'' throughout and not ``state-metric distance''.
+
+\begin{proposition}{Vertical fiber and horizontal split}{fiber-base}
+Let $\pi(\Mw)=\Mw\Mw^{\top}$ and let $x=\Hw$ be a writer Gram.
+\begin{enumerate}
+\item[(i)] (vertical, exact) For skew $A$, $d\pi_{\Mw}(\Mw A)=\Mw(A+A^{\top})\Mw^{\top}=0$. Gram-preserving operator changes are vertical tangent vectors of the fiber map; they are annihilated before the metric is reached and carry no baseline Hessian-metric energy. The sign flip is a finite fiber move: $x'=x$ exactly, so $h=0$ and both energies are exactly zero.
+\item[(ii)] (horizontal, spectral, exact up to roundoff) An intervention that replaces the singular values of $\Mw$ and keeps its singular vectors leaves the eigenframe of $\Hw$ fixed, so $h$ lies in the diagonal coarse blocks, the frame energy vanishes identically, and the spectral energy is the softmax covariance of the log-spectrum change.
+\item[(iii)] (horizontal, frame) The frame energy is strictly positive exactly when $h$ has a nonzero off-diagonal coarse Peirce component. Equivalently, the ridge-regularized states before and after the intervention fail to commute; this applies in particular to a Peirce compression $\Hw\mapsto P(E')\Hw$.
+\end{enumerate}
+Statements (i) and (ii) are exact. Statement (iii) is a criterion, not a prediction: it does not follow that a compression has positive frame energy, and it does not follow that the frame energy exceeds the spectral energy. Both are measured below.
+\end{proposition}
+
+\begin{proof}
+(i) is the displayed computation together with Corollary~\ref{cor:invisible}. (ii) If $\Mw=U\Sigma V^{\top}$ and
+$\Mw'=U\Sigma'V^{\top}$, then $\Hw'=U\Sigma'^{2}U^{\top}$ commutes with $\Hw$. So $\xi'$ and $\xi$ are diagonal in a common
+frame, $h$ has no off-diagonal component, and the second term of~\eqref{eq:hessian} vanishes. (iii) The Peirce blocks are
+trace-orthogonal and each $\mathcal{L}(w_{a},w_{b})>0$, so the frame term vanishes exactly when every off-diagonal $h_{ab}$
+does. Since $\xi$ has no off-diagonal component, those of $h$ are those of $\xi'$. They all vanish exactly when $\xi'$
+commutes with the spectral idempotents of $\xi$, that is, when the two states commute.
+\end{proof}
+
+\begin{remark}[why the criterion is commutation]\label{rem:commutant}
+It is not enough to ask whether $E'$ is a spectral projector, because eigenvalues can repeat. For example, let
+$\Hw=\diag(1,0,0)$ and let $E'$ be the complement of any line in the two-dimensional zero eigenspace. Then $E'$ commutes with
+$\Hw$ without being a coarse spectral projector, and the compression leaves the state and its energy unchanged. The commutant
+of a degenerate spectral block is larger than the algebra generated by its coarse projectors, and for these head Grams the
+zero eigenspace has dimension at least $448$. In the data, however, every measured compression moves the frame: the minimum
+frame energy over all $630$ plane-deletion rows is $0.032$.
+\end{remark}
+
+\subsection{The verification}
+
+The prediction was tested on every sign-flip, spectrum-flattening and plane-deletion intervention of the run. There are $270$
+intervention units: $30$ sign flips ($10$ targets per model), $30$ flattenings, and $210$ plane deletions ($10$ targets
+$\times$ $7$ planes per model). Each is evaluated at three ridge values, which gives the $810$ rows of the typing table. The
+ridge replicates are numerical regularizations of one intervention and not independent samples, and we report them as
+within-unit spread. For each row, the writer Gram before and after the intervention is expressed in the union support of the
+two operators, ridge-regularized and mapped to its centered logarithm. It is then scored by~\eqref{eq:hessian} with the
+logarithmic mean on each edge. Table~\ref{tab:typing} and Figure~2 report the result.
+
+Sign flips carry exactly $0$ total, spectral and frame energy in all $30$ units at all three ridges, with recorded
+displacement norm exactly $0.0$. The intervened Gram is bit-identical, as Proposition~\ref{prop:fiber-base}(i) says it must
+be. Spectrum flattening has a frame energy with median $1.2\times10^{-29}$ and maximum $3.6\times10^{-29}$, which is
+floating-point zero. Its spectral energies have per-model medians $0.703$ (70m), $0.577$ (160m) and $0.203$ (gpt2), and pooled
+range $0.096$ to $2.360$. Plane deletions are frame-dominant over the $210$ units, with median frame energy $1.107$ against
+median spectral energy $0.148$; $95$ of the $630$ rows run the other way. The first two results are theorems, and the typing
+confirms the implementation. The third is a measurement.
+
+\begin{center}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrl}
+  \toprule
+  \estabhead{intervention} & \estabhead{units} & \estabhead{rows} & \estabhead{spectral (median)} & \estabhead{frame (median)} & \estabhead{frame (max)} & \estabhead{tier}\\
+  \midrule
+  sign flip & $30$ & $90$ & $0$ exactly & $0$ exactly & $0$ exactly & proved, then verified\\
+  spectrum flattening & $30$ & $90$ & $0.345$ & $1.2\times10^{-29}$ & $3.6\times10^{-29}$ & proved, then verified\\
+  plane deletion & $210$ & $630$ & $0.148$ & $1.107$ & $25.8$ & measured\\
+  \bottomrule
+\end{tabular}}
+\captionof{table}{Baseline Hessian-metric typing of every intervention unit, all models pooled (\texttt{hessian\_typing.parquet}, summarized by \texttt{reconcile.py}). Each unit is evaluated at three ridge values, so there are three times as many rows as units, and the rows are not independent replications.}\label{tab:typing}
+\end{center}
+
+\esincludefig[width=0.98\linewidth]{fig_typing.pdf}{FIG.\ 2}{Baseline Hessian typing without a logarithmic floor for structural zeros. Panel (a) separates exact zero, numerical zero and positive energy. Panel (b) plots the $210$ plane-deletion units after taking the median over each unit's three ridge rows; $178/210$ have frame energy above spectral energy. The sign-flip and flattening types follow from Proposition~\ref{prop:fiber-base}. The balance for the deletions is measured.}
+
+\Needspace{16\baselineskip}
+\section{Causal insufficiency of the Gram state}
+
+What does a model lose if the output of one head changes sign? By Corollary~\ref{cor:invisible} the map, and every
+statistic computed from the Grams, provably cannot see this sign flip. What it does to the model has to be measured.
+
+\subsection{Three interventions: deletion, flip, flattening}
+
+Three interventions were applied to the same heads in each model. Deletion is mean ablation: the head's output is
+replaced by its mean over the corpus. The flip reverses the sign of the head's $W_{O}$ factor. Flattening replaces the
+singular values of the head's OV operator by a single constant that preserves the Frobenius norm. The targets were the
+five behavioral induction heads, the strongest copier and suppressor by copying score, one previous-token candidate
+(the K-feeder), and layer-matched random heads.
+
+The induction gain is the difference of next-token loss between the first and second halves of the repeated-block corpus. The
+second half repeats the first, so a model with induction does better on it. The fraction destroyed is the change in that gain over the clean gain. $\Delta\mathrm{NLL}$ is the change in natural-text loss.
+Appendix~\ref{app:interventions} lists every row.
+
+Deleting the induction community destroys $31.8\%$ of the induction gain on 70m ($\Delta\mathrm{NLL}$ $0.10$), $86.0\%$ on 160m
+($0.52$) and $94.8\%$ on gpt2 ($0.52$). Deleting a single induction head has a modest effect, at most $25.5\%$ on 70m
+(L3H1) and $5.4\%$ on gpt2 (L5H1). So induction is carried by the community and not by one head. The single heads that matter
+most are the K-feeders and not the induction heads: deleting 70m's L2H1 alone destroys $81.1\%$, and 160m's L3H2 $60.2\%$.
+
+\subsection{The sign flip, measured}
+
+\begin{finding}[a Gram-invisible fiber direction is causally required]\label{find:flip}
+Every affected Gram and coupling is bit-identical after the flip, the recorded change being exactly $0.0$. Behavior is not. The largest effects are on the two Pythia K-feeders: flipping 70m's L2H1 destroys $92.3\%$ of the induction gain and adds $0.38$ nats of natural-text loss, while flipping 160m's L3H2 destroys $91.5\%$ and adds $0.34$ nats. Effects on the induction heads range from $-1.4\%$ to $69.4\%$. The largest natural-text effect is 70m's layer-matched random head L3H3 at $+1.04$ nats. Therefore the normalized Gram state, and every statistic derived from it alone, is not causally sufficient for the induction behavior tested: at least one operator-fiber degree of freedom is causally required for several selected heads.
+\end{finding}
+
+It helps to compare a flip with the deletion of the same head. But the two interventions are not matched in size, so the ratio
+should not be read as an effect size. We report it only where the deletion itself destroys at least $1\%$, and leave one
+negative value aside (70m L3H2, Table~\ref{tab:allrows}). The flip-to-deletion ratios start at $1.14$, on 70m's L2H1, whose
+flip destroys $92.3\%$ and whose deletion destroys $81.1\%$. The median on the induction heads is about $2.5$. The extreme is
+$38.4$ on gpt2's L4H11, the top K-composition writer into the induction community, where deletion destroys $1.8\%$ and the flip
+destroys $70.8\%$.
+
+This last ratio is large because its denominator is small, and it is not the largest damage in the study. It says that on gpt2
+the K-feed is carried almost entirely in a direction the census cannot represent, and it says nothing about magnitudes.
+Suppressor flips show the same thing qualitatively. The flip of gpt2's L1H11, copying score $-0.9997$, adds $0.39$ nats, while
+its deletion changes natural-text loss by $-0.003$ nats.
+
+\subsection{The dissociation, and moves matched in size}
+
+Flattening is the opposite test: it changes the couplings and keeps the singular vectors. It moves the outgoing scalar
+couplings of the flattened head by a median $2.0\%$ (gpt2), $5.4\%$ (160m) and $9.9\%$ (70m), with the largest
+per-head median at $32\%$. It destroys a median $0.04\%$, $-0.07\%$ and $0.05\%$ of the induction gain. The exceptions
+are both on 70m: flattening destroys $19.9\%$ on L2H1 and $-10.3\%$ on L3H1. So for most of these heads the statistic
+can move without the behavior, and the behavior can move without the statistic. This does not yet rank the fiber
+orientation above the spectrum in general, for two reasons.
+
+First, the two interventions are not matched in size. The run records the relative operator displacement
+$\|\Mw'-\Mw\|_{\Fro}/\|\Mw\|_{\Fro}$ for each. The sign flip is exactly $2.0$ by construction, while flattening ranges over $0.15$
+to $0.69$ with median $0.30$. So the flip is a three- to thirteen-fold larger move in this norm, and part of the asymmetry in
+damage may be a size effect. Second, the flip is only one point of the fiber, the central element $-I$, and says nothing by
+itself about other fiber directions.
+
+A second run, on the two Pythias only, addresses both. It uses two families of moves that stay in the Gram fiber. The first
+can have any chosen size, and the second only finitely many sizes. The first is a rotation. Take a full SVD $\Mw=U\Sigma V^{\top}$ and pair the $d$ right-singular coordinates into two-planes,
+which is possible here because $d\in\{512,768\}$. Let $R(\theta)$ rotate every pair through the same angle and define
+$\Mw(\theta)=U\Sigma R(\theta)V^{\top}$. Then
+\[
+  \Mw(\theta)\Mw(\theta)^{\top}=U\Sigma^{2}U^{\top}=\Hw,
+  \qquad
+  \frac{\|\Mw(\theta)-\Mw\|_{\Fro}}{\|\Mw\|_{\Fro}}
+  =2\sin(\theta/2).
+\]
+For example, $\theta=60^\circ$ gives displacement $1$ and $\theta=180^\circ$ gives $2$. So $\theta\in[0,\pi]$ sweeps every relative
+displacement from $0$ to $2$ at fixed $\Hw$, with $\Mw(\pi)=-\Mw$. In the run only the $64$ coordinates with nonzero singular
+values are paired, which gives the same two identities. For $0<\theta<\pi$ this path changes $\Mw^{\top}\Mw=V\Sigma^{2}V^{\top}$,
+and so the head's own value-side Gram, unless the two singular values of every pair are equal, because only then does $R(\theta)$
+commute with $\Sigma^{2}$.
+
+The second family changes signs, and it keeps this Gram too. Put $\Mw'=U\Sigma EV^{\top}$ with $E$ a diagonal sign matrix. Both
+$\Mw\Mw^{\top}$ and $\Mw^{\top}\Mw$ stay the same, and the displacement is $2\sqrt{\phi}$, where $\phi$ is the fraction of
+$\|\Mw\|_{\Fro}^{2}$ in the flipped singular directions. The full flip is $E=-I$.
+
+For each of the twenty Pythia heads we drew four random pairings for the first family and four random sign patterns for the
+second, each at the displacement of that head's own flattening. The rotations match it exactly, and the sign patterns miss by a
+median $1.4\%$ and at most $19\%$. The rerun reproduces the stored flip and flattening damages to $2\times10^{-5}$ of the gain.
+Table~\ref{tab:matched} gives the result.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+  \toprule
+  \estabhead{gain destroyed} & \estabhead{median, 20 heads} & \estabhead{70m L2H1} & \estabhead{70m L3H1} & \estabhead{160m L3H2}\\
+  \midrule
+  flattening & $0.6\%$ & $19.9\%$ & $-10.3\%$ & $2.2\%$\\
+  matched signs, both Grams fixed & $0.3\%$ & $20.0\%$ & $14.0\%$ & $1.8\%$\\
+  matched rotation, $\Hw$ fixed & $0.3\%$ & $15.4\%$ & $6.2\%$ & $1.8\%$\\
+  rotation, displacement $0.5$ & $0.9\%$ & $9.1\%$ & $3.2\%$ & $2.2\%$\\
+  rotation, displacement $1.0$ & $2.8\%$ & $58.3\%$ & $13.3\%$ & $21.0\%$\\
+  rotation, displacement $1.5$ & $6.2\%$ & $89.1\%$ & $32.3\%$ & $78.4\%$\\
+  sign flip, displacement $2.0$ & $12.4\%$ & $92.3\%$ & $61.7\%$ & $91.5\%$\\
+  \bottomrule
+\end{tabular}
+\normalsize
+\captionof{table}{Fixed-Gram moves against flattening on the twenty Pythia heads. The first column is the median over heads of the absolute value of the mean damage over draws. The last three columns are signed means over draws for single heads. The rows of every draw are in \texttt{fibre\_arm.csv} under \texttt{gauge-rotary-2026-12-22/raw/}.}\label{tab:matched}
+\end{center}
+
+At matched size, moving along the fiber does about as little as flattening the spectrum. On the median head the damage along the
+rotation path grows with displacement. So the comparison of a full flip with a flattening does not show that the fiber register
+matters more than the spectral one: most of that gap goes away when the sizes are matched. Head by head, the median absolute
+damage of the four matched moves exceeds that of the flattening on $8$ of the $20$ heads for the signs and on $3$ for the
+rotations.
+
+What stands is Finding~\ref{find:flip}: the Gram state does not determine the behavior. The sign moves on L2H1 and L3H1 show it at
+matched size too, with both Grams of the head fixed. Natural-text loss was not measured for these moves, and gpt2 was not rerun.
+
+\esincludefig[width=0.98\linewidth]{fig_dissociation.pdf}{FIG.\ 3}{The causal double dissociation, with signed effects retained. Panel (a) plots damage against relative operator displacement. Sign flips sit at $2.0$ and flattenings between $0.15$ and $0.69$, on all three models. Triangles are the moves of Section~6.3 that fix the writer Gram $\Hw$, on the Pythias only, averaged over draws. Panel (b) plots behavioral damage against outgoing coupling change. Flips leave the coupling exactly fixed yet can destroy most of the induction gain. Flattening can move a head's median coupling by up to $32\%$ while usually moving the behavior little.}
+
+\begin{remark}[what the flip is, in Jordan terms]\label{rem:flipjordan}
+The flip negates the writer's fiber orientation and nothing else in Theorem~\ref{thm:trace-identity}(c):
+$\Mr\Mw\mapsto-US^{1/2}QV$. Every downstream reader receives the head's contribution negated. The intrinsic rotation
+$\Tp(\qh,\Kh)$ is unchanged, as is everything else that is computed from the Grams, and the composed operator's own orthogonal
+factor reverses. So the experiment isolates the fiber orientation of one head from the intrinsic rotation of a pair. The model uses
+the former here, and neither is in $C$. These data do \emph{not} show the missing sign to be encoded in $\Tp$; $\Tp$ cannot encode
+it.
+\end{remark}
+
+\section{Path coherence and four negative diagnostics}
+
+This section reports one positive result about paths and four negative diagnostics. The path statistic and the Lie-algebra closure
+statistic answer different questions, and we analyze them separately. Each diagnostic is checked against an exact identity or a
+synthetic positive control before it is applied to model data. Such a check shows that the implementation works. By itself it does
+not rule out a misspecified model or weak statistical power.
+
+\subsection{Path coherence beyond the scalar map}
+
+Take three heads $k$, $j$, $i$ in this order. The V channel can go from $k$ to $i$ directly, or in two steps through
+$j$. The V-channel triangle census asks whether the two-step route $k\to j\to i$ through a community composes to the
+direct route $k\to i$. For each valid triple, the direct and composed operators are compared on their common support
+($256$ dimensions). Each is written as a positive part times a rotation part (the polar decomposition). This gives
+five numbers. The radial residual is the log ratio of the gains: the product of the norms of the two steps, over the
+norm of the direct operator. The positive endpoint distance is the distance between the logarithms of the two positive
+parts. The compact holonomy, taken per support dimension, is the mismatch of the two rotation parts, and it is $0$ if
+they are equal. The symmetric path residual (shape) is the norm of the difference of the two operators over the sum of
+their norms. The order-reversal difference is the norm of the change of the two-step operator if its steps are
+exchanged, over the norm of that operator.
+
+The census holds $161$ valid triples on 160m, $56$ on gpt2 and $1$ on 70m, whose $55$-edge graph supports exactly one triple. So 70m
+is not reported. For comparison there are twelve full-pipeline surrogate draws per model. Each draw rebuilds everything from
+scratch: it gives every factor a random stream frame that preserves its spectrum, and reruns the map, the empirical nulls, the
+selection, the communities and the triangles ($576$ surrogate triangles per twelve-layer model).
+
+\begin{finding}[selected V paths are more compact- and order-coherent than independent-frame surrogates]\label{find:triangles}
+Against the twelve surrogate draw-medians, the real triangle medians fall as follows.
+\begin{center}\small
+\begin{tabular}{llrrl}
+  \toprule
+  \estabhead{statistic} & \estabhead{model} & \estabhead{real median} & \estabhead{twelve draw-medians} & \estabhead{rank}\\
+  \midrule
+  compact holonomy / support dim & 160m & $0.1999$ & $[0.2509,\ 0.2589]$ & $0/12$ below real\\
+                                 & gpt2 & $0.1626$ & $[0.2482,\ 0.2509]$ & $0/12$\\
+  order-reversal difference      & 160m & $1.0767$ & $[1.3801,\ 1.4770]$ & $0/12$\\
+                                 & gpt2 & $1.0354$ & $[1.3881,\ 1.4686]$ & $0/12$\\
+  positive endpoint distance     & 160m & $39.50$  & $[52.23,\ 54.35]$   & $0/12$\\
+                                 & gpt2 & $20.54$  & $[21.94,\ 28.90]$   & $0/12$\\
+  symmetric path residual        & 160m & $0.8623$ & $[0.9788,\ 0.9885]$ & $0/12$\\
+                                 & gpt2 & $0.8134$ & $[0.7540,\ 0.8038]$ & $12/12$ (above)\\
+  $|$radial residual$|$          & 160m & $1.0005$ & $[0.5261,\ 0.9545]$ & $12/12$ (above)\\
+                                 & gpt2 & $3.7242$ & $[2.6518,\ 3.5660]$ & $12/12$ (above)\\
+  \bottomrule
+\end{tabular}
+\end{center}
+On the compact and order registers, the real median lies outside the entire twelve-draw range in both models. The one-sided Monte Carlo resolution is therefore $1/13\approx0.077$ per model and statistic. If the independently generated surrogate sets are treated as independent, the corresponding joint Monte Carlo probability for one pre-specified statistic is $(1/13)^{2}\approx0.006$. The gaps are also substantial: gpt2's compact median is $34.5\%$ below the smallest draw-median and 160m's is $20.3\%$ below.
+\end{finding}
+
+With twelve draws we can only use ranks: no scale estimate from the twelve draw-medians can justify a Gaussian tail claim. So we
+report the Monte Carlo rank and the gap to the observed surrogate range. A useful tail estimate and a confidence interval need a
+larger surrogate ensemble.
+
+Two points need care. The first is the branch cut of the principal matrix logarithm. It does not enter the compact
+statistic, which is $\tfrac12\|I-H\|_{\Fro}^{2}$ per support dimension for the relative rotation $H$. An
+orthogonal matrix with an eigenvalue $-1$ has no principal logarithm, and about half the compact residues sit there:
+$49.1\%$ on 160m and $55.4\%$ on gpt2 at the reporting slice, and $45.3\%$ to $55.4\%$ across all ridge and polar
+slices. Real and surrogate populations reach the cut at similar rates ($0.491$ versus $0.490$ on 160m; $0.554$ versus
+$0.483$ on gpt2). If we split the real triples by the branch flag, both halves stay below the entire surrogate range.
+
+The second is the null itself. Randomizing each factor's stream frame removes the shared residual coordinate system. So the finding
+establishes coherence relative to independent-frame surrogates, not path-specific transport. To tell these two apart we need graded
+nulls that preserve more of the shared frame.
+
+Of the other three statistics, two fall the same way in both models. The positive endpoint distance is below all twelve
+draw-medians, and the absolute value of the radial residual is above them. The path residual is below them on 160m, which is the fuller
+profile, and above them on gpt2. gpt2's long-range direct V edges are weak relative to composed two-step
+routes, with median log-radial $+3.7$, and this is a real magnitude asymmetry and not frame noise.
+
+Two notes on the census. The control arm of outside-community triples, matched in span and coupling, returned no extra rows, because
+the $200$-triple census already exhausts each model's candidate pool. So the census is itself the matched population. And triples
+fully inside one community are rare, $0$ to $2$ per model, because selected V edges seldom lie wholly inside the K/Q-dominated
+communities. This bounds the claim. The selected communication paths are coherent, but we do not say that the coherence is
+concentrated inside the communities, and the census is too sparse to support that.
+
+\esincludefig[width=0.98\linewidth]{fig_triangles.pdf}{FIG.\ 4}{Real V-channel triangles (ridge $10^{-9}$) against the twelve full-pipeline surrogate draws. In each panel the small points are the real per-triple values, the diamond is the real median, and the ticks are the twelve surrogate draw-medians. Compare the diamond with the ticks: on the compact and order registers no surrogate draw-median falls below the real median in either model, and the gap is a fifth to a third of the surrogate level.}
+
+Role-complete Q/K loops are recorded for completeness. They use typed maps, from the key coordinates of one head to
+the query coordinates of a later one. A loop goes from $k$ through $j$ to $i$ and comes back by the pseudo-inverse of
+the direct map. It reaches $j$ in query coordinates and leaves it in key coordinates, so it needs a \emph{bridge}
+between the two. There are three bridge families: from the overlap of the two factors, from their Grams, and from
+activations. The role-collapsed loop leaves the bridge out. The compact class score of a loop is $0$ if its rotation
+part is the identity. For a random orthogonal matrix in the $64$ dimensions of a head it is $64$ on average.
+
+There are $1{,}449$, $9$ and $504$ rows on 160m, 70m and gpt2, which are the $161$, $1$ and $56$ triples at three
+bridge families and three ridges. The median compact class scores are $63$ to $66$ under all three bridge families.
+The bridge sensitivity is the standard deviation of the score over the three bridges. Its median is $0.21$ to $0.85$
+in the three models, at most about $1\%$ of the score, and its largest value is $3.4$. The role-complete and the
+role-collapsed scores are not equal, but the median of their signed difference is at most $0.38$ in absolute value for every
+model and bridge family. So the construction is well posed, and the choice of
+bridge is not the uncertainty. But the loops are dominated by the conditioning of the pseudo-inverted typed maps and
+not by a clean holonomy signal. This is why the result rests on the triangle census.
+
+\subsection{No community-specific Lie algebra}
+
+Do the generators taken from a community of heads span a Lie algebra? They do if the bracket of any two of them, their
+commutator, lies again in their span. We then say that the span is closed. The algebra identification takes generators
+from a community's head operators, activation directions and joined RW support, and asks two questions at each learned
+stratum. Is their span, a subspace of $\mathfrak{so}(m)$, nearly closed under the bracket? And does any classical or
+exceptional candidate fit? A stratum is indexed by an ambient dimension $m$ drawn from $\{8,12,16,20,24,26,32,40,52\}$
+and a generator dimension $k$. The dimension $m=26$ is of special interest, because the exceptional group $F_{4}$, of
+dimension $52$, acts on the $26$-dimensional trace-zero part of the Albert algebra $H_{3}(\Oct)$.
+
+The \emph{closure defect} is the fraction of the brackets, by squared norm, that lies outside the span. It is $0$ if
+the span is closed. The number to look at is the \emph{excess closure}: the closure defect of a matched
+random-$k$-plane baseline minus the learned one. A positive excess means that the learned span closes better than a
+random plane of the same dimension in the same ambient algebra.
+
+\begin{finding}[closed negative: algebra identification]\label{find:algebra}
+Closure is almost entirely an effect of codimension. The largest excess closure anywhere is $0.056$ (gpt2, $m=12$, $k=3$), $0.054$ (160m, $m=12$, $k=21$) and $0.044$ (70m, $m=8$, $k=3$); at the Albert-relevant $m=26$ the excess is at most $0.032$ (160m), $0.025$ (gpt2) and $0.002$ (70m).
+
+At those three maxima, spectrum-preserving rotation of the community operators removes the excess in every model. Activation shuffling does not: the median closure defects are $0.938$, $0.658$ and $0.917$ on gpt2, 160m and 70m, against learned values $0.935$, $0.648$, $0.939$ and random-plane baselines $0.990$, $0.702$, $0.982$. Layer-matched random communities keep about two thirds of the excess on 160m and none of it on gpt2 or 70m. Per-head sign randomization changes the diagnostic by at most $1.4\times10^{-15}$, as expected, because a sign replaces a generator by its negative and leaves the span the same.
+
+The near-closure therefore depends on the stream frame, and at the gpt2 and 70m maxima also on community membership, but it is far from closure: the learned defects there are $0.935$ and $0.939$. No tested candidate fits: the best chordal distance at $m=26$ is $0.85$ (160m, $\mathfrak{so}(3)$ plus a trivial module), $1.47$ (gpt2) and $1.49$ (70m).
+\end{finding}
+
+Synthetic controls show what the diagnostic can resolve. Three exact algebras of dimension $52$ close to within $1.7\times10^{-30}$:
+the impostors $\mathfrak{so}(9)\oplus\mathfrak{so}(6)\oplus\mathfrak{so}(2)$ and $\mathfrak{so}(8)\oplus\mathfrak{su}(5)$, and the
+marked compact $F_{4}$ on $26$. Their $10^{-3}$-corrupted versions move to $2.3\times10^{-4}$, $2.9\times10^{-4}$ and
+$9.8\times10^{-4}$. A random $10$-plane in $\mathfrak{so}(16)$ has defect $0.945$. These controls support a non-detection claim under
+the specified candidate generation and diagnostics. They do not prove absence, and the pipeline, which knows of no carrier in advance,
+supplied no candidate carrier for an exceptional structure.
+
+\esincludefig[width=0.98\linewidth]{fig_closure.pdf}{FIG.\ 5}{The negative result of the algebra identification, and its calibration. Panel (a) shows, for each model and ambient dimension, the maximum excess closure over generator dimensions; $m=26$ is highlighted and the global maximum is $0.056$. Panel (b) shows every tested candidate distance at $m=26$ and marks the nearest candidate for each model. Panel (c) uses a symmetric-log scale that keeps exact zero visible: exact controls close at numerical zero, a $10^{-3}$ corruption is resolved, and a random plane has defect $0.945$.}
+
+\subsection{Span-center collapse also appears for permuted positions}
+
+Take all head pairs of one channel with the same span. Their median coupling is the \emph{span center}, and it changes
+with the span. This change is the span-center drift. Layer transport uses activations to fit an orthogonal change of
+frame (a \emph{re-dressing}) of the stream between an anchor layer and each source layer, and it asks whether the
+couplings have less drift after this change of frame than before. The \emph{collapse} is the fraction by which the
+variance of the span centers falls.
+
+The identity control returns collapse exactly $0$ (at most $1.6\times10^{-14}$). The decisive control permutes the
+tokens. Transports fitted on permuted position pairings carry no information about the model, and they collapse the
+span-center variance at least as strongly as the real fits.
+
+\begin{center}
+\begin{tabular}{lll}
+  \toprule
+  \estabhead{collapse fraction, K / Q / V} & \estabhead{fitted} & \estabhead{permuted floor (three draws)}\\
+  \midrule
+  70m & $0.937\,/\,0.318\,/\,0.944$ & $0.955$--$0.982\,/\,0.442$--$0.839\,/\,0.960$--$0.979$\\
+  160m & $0.867\,/\,0.721\,/\,0.817$ & $0.975$--$0.989\,/\,0.816$--$0.934\,/\,0.955$--$0.967$\\
+  gpt2 & $0.977\,/\,0.440\,/\,0.773$ & $0.998\,/\,0.895$--$0.907\,/\,0.990$--$0.993$\\
+  \bottomrule
+\end{tabular}
+\captionof{table}{Span-center collapse under fitted transport. The token-permuted floor is at least the fitted value in every cell.}\label{tab:collapse}
+\end{center}
+
+\begin{finding}[closed negative: span collapse]\label{find:collapse}
+Span-center collapse is a property of any orthogonal re-dressing and is not by itself evidence of learned frame structure. What survives calibration is the compact content of the fitted maps: the real $\|\log Q\|$ (median $21.1$, $25.1$ and $16.0$ radians across layers on 70m, 160m and gpt2) exceeds the sequence-bootstrap noise floor ($13.5$, $18.7$, $13.1$) in $83$ to $92\%$ of layers while sitting far below the token-permuted magnitude ($41.0$, $50.3$, $50.3$). The calibrated finding is a modest, bootstrap-stable frame rotation with depth, not a collapse.
+\end{finding}
+
+Selection stability also gives reason for doubt. After transport, the Jaccard overlap of pooled and stratified selection moves
+$0.288\to0.406$ (70m), $0.561\to0.569$ (160m) and $0.572\to0.406$ (gpt2, worse). On gpt2 the two outlier stream coordinates
+$[447,138]$ dominate the raw fits. Projecting them out before fitting raises the held-out polar $R^{2}$ at the middle anchor from
+$0.054$ to $0.504$. Both are medians over layers at transport ridge $10^{-4}$, the only ridge at which the projected fit was run; pooling
+the raw fits over all three ridges gives $0.115$. The deleted-fit condition numbers are degenerate in the two zeroed
+coordinates by construction.
+
+\subsection{Triangle features do not improve the causal prediction}
+
+Ablate three heads together. If the damage is what the single and pairwise ablations predict, the synergy is zero. Co-ablation synergy
+is the third-order inclusion--exclusion term of the induction-gain change under joint ablation of a head triple, measured at census
+scale ($150$ triples on 160m, $56$ on gpt2, $1$ on 70m). Synergies are near zero for most triples (gpt2 maximum $|0.083|$ nats), with
+one real structure: 160m's copy-circuit backbone is strongly \emph{redundant}. The triple L1H10 $\to$ L2H6 $\to$ L3H2, from
+duplicate-token head to mid feeder to previous-token feeder, has synergy $-1.50$ nats (per-prompt standard deviation $1.04$, about
+$-8$ standard errors at the sample size) on a triple-ablation effect of $15.1$ of the $18.3$-nat gain. Neighboring triples are at
+$-0.67$ and $-0.58$. So joint deletion destroys about $1.5$ nats less than the single and pairwise ablations predict, and the front
+end of the circuit has more heads than it needs.
+
+\begin{finding}[closed negative: ternary causality]\label{find:ternary}
+The best held-out $R^{2}$ for induction synergy from pairwise features is $0.206$ ungrouped against $-0.724$ under the grouped-by-head-and-community split on 160m for the same ridge estimator, the gap being the head leakage the grouped split removes; adding triangle features lowers the ungrouped ridge scores (160m $0.206\to0.064$; gpt2 $-0.413\to-0.444$).
+
+On the grouped 160m split the ridge score rises, $-0.724\to-0.252$, but stays negative. The best score over the four estimators falls in every model and split: $0.206\to0.136$ ungrouped and $0.040\to0.012$ grouped on 160m, $0.010\to-0.060$ and $-0.355\to-0.384$ on gpt2.
+
+The synthetic norm-matched positive control confirms the estimator stack would see a ternary signal if one were present ($0.445\to0.9996$). Co-ablation nonadditivity is dominated by a few large pairwise-style redundancies; triangle features add no incremental causal prediction at this scale.
+\end{finding}
+
+Three more measurements for context, neither positive nor negative. Weight potential, which is the coupling $C$,
+correlates with realized traffic within channel (Pearson $0.44$ to $0.81$; 70m K at $0.10$ with $n=17$). Whole-stream
+perturbations amplify through downstream mixing (final-to-initial median $5.3$ to $6.4$), while the task-relevant
+component, the projection onto each position's next-token unembedding direction, survives at $0.375$ to $0.80$ of the
+reader-output norm. The behavioral patches reach both extremes: removing one hop of writer contribution destroys
+$83.3\%$ of 70m's induction gain and $61.6\%/39.2\%$ of 160m's, while gpt2's three strongest long-span potentials are
+behaviorally dormant.
+
+\subsection{The RoPE learned residual is unresolved}
+
+The Pythias use rotary position embeddings (RoPE), which rotate pairs of head coordinates by an angle that depends on
+the position. A closed loop of these fixed rotations should give the identity, and in the Pythias it does: fixed RoPE
+loops close at $5.0\times10^{-16}$. There are $8$ allocated planes with $8$ distinct characters, that is, $8$
+different frequencies, and $48$ of $64$ head coordinates pass through untouched. On the window of $128$ positions the
+$16$ sines and cosines of these frequencies have numerical rank $14$: they are linearly independent, but two singular
+values of their matrix lie below the cut-off $10^{-10}$ of the run. Loops with the frequencies shuffled among the planes are
+equally flat.
+
+For the learned residual we insert the rotations, with the model's split-half pairing, into the role-complete loops of
+Section~7.1 and divide out the fixed loop. What remains is large in every channel. The medians under the Gram bridge
+are $61$ to $63$ for the compact score, $52$ to $72$ for the norm of the logarithm of the positive part, and $44$ to
+$53$ and $28$ to $62$ for the dilation and the shear, which come from the diagonal and the off-diagonal part of a QR
+factorization. These magnitudes inherit the Q/K-loop conditioning of Section~7.1, so the learned-versus-flat
+decomposition is classified \emph{unresolved: the loop construction dominates the readout}. That is the recorded
+outcome of the instrument, and this paper does not try to resolve it.
+
+\section{Positional geometry}
+
+Two positional objects are read off the weights. One is Wang's RW-PCA plane, a two-dimensional stream subspace
+selected from the pooled coupling matrix by the PosRatio rule. The other, on the rotary Pythias, is the fixed torus of
+the rotary embedding. For the plane, this run departs from Wang's specification, and its strongest result is a
+negative one.
+
+\subsection{The run's plane is not Wang's plane}
+
+Wang takes the ten leading eigendirections of $S_{\mathrm{RW}}$ as the candidate pool and selects from them the two with the highest
+PosRatio. The run computes its headline pair from the twenty leading directions, and its outputs report the deletion of that pair
+everywhere. The gauge comparison of Section~8.2, a separate arm of the same experiment, uses the top ten. The two
+rules disagree on every model.
+
+\begin{center}
+\begin{tabular}{llll}
+  \toprule
+  \estabhead{model} & \estabhead{Wang's rule, top ten} & \estabhead{the run's headline pair, top twenty} & \estabhead{deleted}\\
+  \midrule
+  pythia-70m & bands $[8,9]$ & bands $[9,10]$ & top twenty\\
+  pythia-160m & bands $[7,8]$ & bands $[7,11]$ & top twenty\\
+  gpt2 & bands $[0,7]$ & bands $[0,12]$ & top twenty\\
+  \bottomrule
+\end{tabular}
+\captionof{table}{The candidate-pool deviation (\texttt{rw\_pca.parquet}, \texttt{eigendirection} and \texttt{gauge\_plane} rows). On gpt2 the deleted plane contains band $12$, which lies entirely outside Wang's candidate pool.}\label{tab:poolgap}
+\end{center}
+
+This has three consequences. First, the run's $87.1\%$ PosRatio-deletion effect and Wang's $\approx92.3\%$ effect concern different
+subspaces, so Table~\ref{tab:anchors} excludes that comparison. Second, the gauge cosines of Section~8.2 compare four planes selected
+under the top-ten rule, whereas the deletion experiment uses a top-twenty plane. Third, the eight-dimensional joined support is the
+orthogonalized union of those four top-ten planes, and it does not contain the deleted plane: the smaller principal cosine between
+them is $0.86$ on 70m, $0.52$ on 160m and $0.16$ on gpt2. On the Pythias, three of its four planes also come from rewritings that
+change the model (Section~8.2).
+
+So every deletion claim below is about the top-twenty variant. A direct comparison with Wang requires a rerun with the top ten.
+
+\subsection{The pooled matrix is not a function of the model}
+
+The matrix $S_{\mathrm{RW}}$ is a sum over single factors, and different factors can give the same model. Here is an
+example in a stream of dimension three. Let $W_{O}$ have the columns $e_{1},e_{2}$ and $W_{V}$ the columns
+$e_{1},e_{3}$. Their unit-trace Grams add up to $\diag(1,\tfrac12,\tfrac12)$. Now double the first column of $W_{O}$
+and halve the first column of $W_{V}$. The product $W_{O}W_{V}^{\top}$ is the same, so the model is the same. But the
+sum is now $\diag(1,\tfrac15,\tfrac45)$.
+
+The run computes the plane from the trained factors and from three rewritings of them, two diagonal rebalancings and a balanced
+gauge. The diagonal rebalancings send $W_{Q}\mapsto W_{Q}D$, $W_{K}\mapsto W_{K}D^{-1}$, $W_{O}\mapsto W_{O}D'$,
+$W_{V}\mapsto W_{V}D'^{-1}$ for random positive diagonal $D,D'$ on the head index. The balanced gauge applies a QR/SVD balancing to
+each pair. Both leave the composites $W_{\mathrm{QK}}$ and $W_{\mathrm{OV}}$ unchanged to $4.4\times10^{-15}$. On gpt2 that preserves
+the model function. On the Pythias only the OV half does. The reason is the rotary embedding. A rotary score is
+$x^{\top}W_{Q}\mathcal{R}W_{K}^{\top}y$ with $\mathcal{R}$ the relative rotation, and $D\mathcal{R}D^{-1}=\mathcal{R}$ for all offsets
+only if $D$ is constant on each rotary plane. The run's independent random entries are not. The balancing of $W_{Q},W_{K}$ fails for
+the same reason on the $16$ rotary coordinates.
+
+We therefore repeated the comparison on the two Pythias with rewritings that keep the function:
+\[
+  W_{Q}\mapsto W_{Q}A,\quad W_{K}\mapsto W_{K}A^{-\top},\quad W_{V}\mapsto W_{V}B,\quad W_{O}\mapsto W_{O}B^{-\top}.
+\]
+The head biases move with their factors, $B$ is any invertible matrix, and $A$ commutes with every $\mathcal{R}$. We used three kinds.
+The first are twenty random diagonal gauges, with log-scales uniform on $[-0.8,0.8]$ as in the original run but one scale per rotary
+plane. The second is a balanced gauge. It balances $W_{O},W_{V}$ and the $48$ non-rotary coordinates of $W_{Q},W_{K}$ by QR/SVD, and it
+equalizes the norms of the two factors on each rotary plane. The third kind is a control: orthogonal $A,B$, which leave every factor
+Gram alone. The plan was fixed before the full run, and every seed is reported.
+
+Over $2{,}052$ token positions these gauges change no logit by more than $2\times10^{-9}$ in float64. Each of the original Pythia
+rewritings changes some logit by at least $77$. The new code reproduces the stored pooled matrices to a relative error of
+$3.2\times10^{-9}$ and the stored band selections exactly. Table~\ref{tab:gauges} gives the results.
+
+\begin{center}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+  \toprule
+  & & \multicolumn{3}{c}{\estabhead{pythia-70m}} & \multicolumn{3}{c}{\estabhead{pythia-160m}}\\
+  \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+  \estabhead{function-preserving gauge} & \estabhead{draws} & \estabhead{matrix} & \estabhead{bands} & \estabhead{cosine} & \estabhead{matrix} & \estabhead{bands} & \estabhead{cosine}\\
+  \midrule
+  orthogonal (control) & $3$ & $0$ & $0$ & $1.00$ & $0$ & $0$ & $1.00$\\
+  balanced & $1$ & $55\%$ & $1$ & $0.37$ & $66\%$ & $1$ & $0.05$\\
+  balanced, OV only & $1$ & $4\%$ & $0$ & $0.98$ & $3\%$ & $1$ & $0.06$\\
+  diagonal, $a=0.8$ & $20$ & $14\%$ & $5$ & $0.85$ ($0.01$) & $8\%$ & $6$ & $0.98$ ($0.03$)\\
+  \quad QK half only & $20$ & $11\%$ & $3$ & $0.89$ ($0.01$) & $6\%$ & $5$ & $0.98$ ($0.00$)\\
+  \quad OV half only & $20$ & $9\%$ & $2$ & $0.99$ ($0.00$) & $5\%$ & $0$ & $1.00$ ($0.99$)\\
+  diagonal, $a=0.4$ & $10$ & $7\%$ & $1$ & $0.97$ ($0.06$) & $4\%$ & $2$ & $0.99$ ($0.02$)\\
+  diagonal, $a=0.2$ & $10$ & $4\%$ & $1$ & $0.99$ ($0.03$) & $2\%$ & $0$ & $1.00$ ($1.00$)\\
+  diagonal, $a=0.1$ & $10$ & $2\%$ & $0$ & $1.00$ ($0.99$) & $1\%$ & $0$ & $1.00$ ($1.00$)\\
+  \bottomrule
+\end{tabular}}
+\normalsize
+\captionof{table}{Function-preserving gauges on the Pythias. ``Matrix'' is the median relative Frobenius change of $S_{\mathrm{RW}}$. ``Bands'' is the number of draws in which the top-ten PosRatio rule selects a different pair of bands. ``Cosine'' is the smaller principal cosine between the selected plane and the trained one, as median (minimum). Log-scales are uniform on $[-a,a]$. The rows of every draw are in \texttt{gauges.csv} under \texttt{gauge-rotary-2026-12-22/raw/}.}\label{tab:gauges}
+\end{center}
+
+\begin{finding}[the RW-PCA matrix is gauge-dependent]\label{find:gaugehole}
+$S_{\mathrm{RW}}$ sums the unit-trace Grams of \emph{individual factor matrices}, and a function-preserving factor gauge changes each summand outright. On the Pythias a random diagonal gauge moves a normalized factor Gram by about two thirds in relative Frobenius norm, on average over heads and factors, and the balanced gauge by about one third; the pooled matrix moves by $8$ to $14\%$ and by $55$ to $66\%$. It is therefore not an invariant of the model function, and in all three models neither is the selected plane.
+
+The balanced gauge replaces the trained bands $[8,9]$ and $[7,8]$ by $[2,5]$ on 70m and $[1,6]$ on 160m. Of the twenty random diagonal gauges, five on 70m and six on 160m select a different pair, and the smaller cosine to the trained plane is then at most $0.121$; the others keep the bands, with that cosine between $0.44$ and $0.96$ on 70m and between $0.94$ and $0.99$ on 160m. By the criterion set in the plan, a smaller cosine below $0.9$, the plane moves in $15$ of the twenty draws on 70m and $6$ on 160m.
+
+On gpt2, where the original rewritings are all gauges, the bands change every time: $[0,7]$ trained, $[5,7]$ balanced, and $[0,9]$ and $[0,1]$ under the two diagonal rebalances, and the smallest principal cosine to the trained plane is $0.034$. Bootstrap refits match the trained plane at median minimum principal cosine only $0.262$, $0.110$ and $0.010$.
+\end{finding}
+
+The matrix moves smoothly with the gauge, and the plane jumps. The plane is chosen by ranking ten scores, and a small change can
+reorder them. The top-twenty rule that chose the deleted plane is less stable still: under the twenty diagonal gauges its smaller cosine
+to the trained choice falls below $0.9$ in $19$ draws on 70m and $14$ on 160m. The two leading eigendirections, by contrast, hardly move
+under any diagonal gauge (smaller cosine at least $0.996$), though the balanced gauge moves them as well ($0.06$ and $0.05$).
+
+The joined support deleted in Section~8.3 is the span of the trained plane and the planes of the three original rewritings. If the four
+planes were mutually orthogonal, the sum of their projectors would have eight eigenvalues equal to one. Its leading eigenvalues are
+$3.0,2.8,1.0,0.9$ on 70m, $3.3,3.0,1.0,0.7$ on 160m and $3.6,1.8,1.2,1.0$ on gpt2. The support has rank $8$ at the run's numerical
+tolerance, but most of it lies in four directions.
+
+Five of the six bands selected by the top-twenty rule lie in near-degenerate spectral neighborhoods, with nearest log-gaps $0.020$,
+$0.031$, $0.039$, $0.044$ and $0.046$; gpt2's band $0$, at $0.247$, is the exception. A degenerate cluster has no canonical two-plane
+inside it, as Lemma~\ref{lem:gauge} records. Here, however, the stronger problem is that the pooled matrix itself changes under a factor
+gauge. There is no fixed operator whose eigenbasis merely rotates within a cluster, so a Davis--Kahan perturbation
+argument~\cite{daviskahan1970} would address a different question. The lemma is a structural statement about faces. It is not the source
+of the observed gauge dependence.
+
+\begin{lemma}[a degenerate face has no canonical two-plane]\label{lem:gauge}
+Let $x\in\overline\Om\subset\Sym(d)$ and let $\lambda$ be an eigenvalue of $x$ with spectral projector $F$ of rank $k\ge3$. Every choice of orthonormal eigenvectors inside $\operatorname{im}F$ gives a Jordan frame of the face $P(F)\J\cong\Sym(k)$, and the set of ordered frames is $O(k)/O(1)^{k}$; a two-plane inside $\operatorname{im}F$ selected by a gauge-dependent rule is a point of $\mathrm{Gr}_{2}(\operatorname{im}F)$, on which $O(k)$ acts transitively and which has more than one point. The canonical object attached to the cluster is the face, equivalently the projector $F$.
+\end{lemma}
+
+\begin{proof}
+$x$ commutes with $F$ and $P(F)x=\lambda F$ on the face. So any orthonormal basis of $\operatorname{im}F$ diagonalizes $x$ there, with
+frame stabilizer $O(1)^{k}$ in $O(k)$. Transitivity of $O(k)$ on two-planes is standard. For $k=2$ the frame is still not determined, but
+the only two-plane is $\operatorname{im}F$ itself.
+\end{proof}
+
+Corollary~6.7 of~\cite{fitch2026gibbs} says the same from the side of the chart. As the temperature goes to zero, the Gibbs state
+concentrates on the exposed face of the leading cluster, which is a projector and not a frame. One could suspect that the object the
+model depends on \emph{is} such a face. To establish this we would have to exhibit a gauge-covariant projector that contains the selected
+planes to quantified accuracy. Finding~\ref{find:gaugehole} says that $S_{\mathrm{RW}}$ cannot supply one, so this remains a conjecture and
+is not claimed here.
+
+\begin{remark}[a pooled matrix that is fixed by these gauges]\label{rem:composite}
+Pool composites instead of factors. For each head replace the Grams of $W_{O},W_{V}$ by the unit-trace versions of $MM^{\top}$ and
+$M^{\top}M$, $M=W_{O}W_{V}^{\top}$. Replace those of $W_{Q},W_{K}$ by the unit-trace versions of the averages of
+$N_{\mathcal{R}}N_{\mathcal{R}}^{\top}$ and $N_{\mathcal{R}}^{\top}N_{\mathcal{R}}$, $N_{\mathcal{R}}=W_{Q}\mathcal{R}W_{K}^{\top}$, over
+independent uniform rotations of the rotary planes. If $A$ commutes with every such $\mathcal{R}$, then
+$W_{Q}A\mathcal{R}A^{-1}W_{K}^{\top}=N_{\mathcal{R}}$, and $W_{O}B^{-\top}B^{\top}W_{V}^{\top}=M$, so every summand is unchanged.
+
+We checked this after the results above were known. The balanced gauge, one orthogonal gauge and the twenty diagonal gauges change this
+matrix by at most $4\times10^{-15}$ on both Pythias, while two of the original rewritings change it by $18$ to $22\%$. The top-ten rule
+applied to it selects bands $[1,5]$ on 70m and $[1,4]$ on 160m, which are not the trained factor plane (smaller cosine $0.001$ and
+$0.03$). Invariance does not make that plane meaningful: its spectral stability and its causal role were not tested.
+\end{remark}
+
+\subsection{The deletions are not task-specific}
+
+The run's written report reads every named plane deletion as catastrophic for induction. In fact the damage ranges from $9.3\%$ to
+$155.2\%$ of the gain across the named two-planes and models, with all four below one half on 160m. A value above $100\%$ means that the
+second half of the corpus is then predicted worse than the first. Every one of these deletions also raises the loss on ordinary text, and
+we have to look at that amount before the induction number means anything. Table~\ref{tab:planes} therefore gives all seven deletions with
+the induction damage, the collateral damage, and their ratio. The clean natural-text loss, against which the collateral damage is
+measured, is $3.42$ nats on 70m, $3.03$ on 160m and $3.37$ on gpt2.
+
+\begin{center}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrrr}
+  \toprule
+  & \multicolumn{3}{c}{\estabhead{gain destroyed}} & \multicolumn{3}{c}{\estabhead{natural-text loss, multiple of clean}} & \multicolumn{3}{c}{\estabhead{gain destroyed per nat}}\\
+  \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+  \estabhead{deleted subspace} & 70m & 160m & gpt2 & 70m & 160m & gpt2 & 70m & 160m & gpt2\\
+  \midrule
+  PosRatio plane (top twenty) & $117.7\%$ & $29.6\%$ & $87.1\%$ & $4.16$ & $4.24$ & $2.64$ & $0.11$ & $0.03$ & $0.16$\\
+  top-eigenvalue plane & $9.3\%$ & $48.8\%$ & $88.6\%$ & $1.09$ & $1.43$ & $2.92$ & $0.31$ & $0.37$ & $0.14$\\
+  activation-PCA plane & $155.2\%$ & $39.7\%$ & $88.8\%$ & $2.42$ & $2.17$ & $2.93$ & $0.32$ & $0.11$ & $0.14$\\
+  outlier-coordinate plane & $148.1\%$ & $33.3\%$ & $57.9\%$ & $1.45$ & $1.74$ & $2.26$ & $0.96$ & $0.15$ & $0.14$\\
+  joined support (8-dim) & $125.9\%$ & $92.7\%$ & $101.3\%$ & $4.20$ & $4.20$ & $3.27$ & $0.12$ & $0.10$ & $0.13$\\
+  stable spectral cluster & $117.7\%$ & $68.6\%$ & $87.1\%$ & $4.16$ & $4.25$ & $2.64$ & $0.11$ & $0.07$ & $0.16$\\
+  unmatched random plane & $2.3\%$ & $1.7\%$ & $-0.0\%$ & $1.03$ & $1.04$ & $1.01$ & $0.22$ & $0.16$ & $-0.02$\\
+  \bottomrule
+\end{tabular}}
+\normalsize
+\captionof{table}{Plane deletions with their collateral damage (\texttt{interventions.parquet}). The last block is the fraction of induction gain destroyed per nat of added natural-text loss. On the Pythias the joined support combines the trained plane with planes from three rewritings that are not gauges there. The run labels its control \texttt{matched\_random\_plane}, but it is an orthonormalized isotropic Gaussian two-plane and is matched on nothing, so it is called unmatched here.}\label{tab:planes}
+\end{center}
+
+\begin{finding}[the positional plane matters, but not selectively for induction]\label{find:taskspec}
+Deleting the PosRatio plane multiplies natural-text loss by $4.16$ on 70m and $4.24$ on 160m, indicating broad impairment rather than selective loss of induction. Normalized by collateral damage, the PosRatio plane is the least task-specific of the seven deletions on 160m ($0.03$) and tied least on 70m ($0.11$), below the unmatched random plane at $0.16$ and $0.22$, and about nine times below the outlier-coordinate plane on 70m at $0.96$. Only on gpt2 does it lead, at $0.16$, tied with the stable cluster, which is the same plane there, and every named plane lies between $0.13$ and $0.16$.
+
+The data support two claims: the pooled RW-PCA matrix is gauge-dependent, with a selected plane that moves with the gauge in all three models, and deleting any of several structured subspaces does broad damage. They do not support selective induction criticality for the tested PosRatio plane.
+\end{finding}
+
+The available random-plane control moves natural-text loss by only $0.02$ to $0.11$ nats, so it cannot calibrate deletions that cost $5.5$
+to $10.8$ nats. Appropriate controls should match activation variance, LayerNorm leverage and spectral mass, and they should include random
+planes drawn within the same spectral cluster. Until such controls are run, the gauge result stands on its own, but a selective causal
+interpretation does not.
+
+\subsection{The RoPE torus}
+
+Put the rotary columns of $W_{Q}$ and $W_{K}$ of all heads side by side. On the Pythias half the energy of this rotary
+factor stack lies in $31$ (70m) and $53$ (160m) stream directions, and $90\%$ in $202$ and $383$. We call the span
+of these $202$ or $383$ leading directions the rotary-visible span. The dominant positional direction has cosine $0.679$ and $0.476$ with it, and
+the PosRatio plane has minimum cosine $0.823$ and $0.687$. So the positional face overlaps the rotary-visible span but
+is not contained in it (minimum cosine $0.42$ to $0.47$ at $99\%$ positional energy). The activation-realized
+positional rank is $127$ and flagged corpus-limited. It equals the window less one, so its saturation is a statement
+about the $128$-position window and not about the model. gpt2 uses learned positional embeddings, so no fixed loop was
+subtracted there.
+
+\section{Discussion}
+
+The square of Wang's coefficient is the trace of a normalized interaction element. So the coefficient retains an
+orientation-even overlap and discards information at two stages. The Gram map removes fiber orientation and scale. The
+trace then removes the interaction element's shape and intrinsic polar rotation. The Jordan formulation identifies the
+resulting Haar mean and covariance.
+
+The sign-flip experiment shows that the first loss can matter causally: a transformation invisible to every Gram-derived statistic destroys
+up to $92.3\%$ of the induction gain. This establishes insufficiency of the Gram state for the tested behavior, not a general ranking of
+geometric registers. On the two Pythias, fixed-Gram moves matched in size to the spectral flattening usually do about as little damage as
+it does, so much of the flip's effect comes from its size.
+
+Head Grams lie on the closed cone of $\Sym(d)$, whereas the compact polar factor is canonical on the open cone. So the
+trace identity applies directly to the data, but every compact-factor analysis requires a declared support or ridge
+convention. Under those conventions, the Gibbs--Hessian split behaves as predicted and the rank-two pair law is exact;
+no tested model operator obeys that law at the angle level (Appendix~\ref{app:tw}). Independently, selected V-channel
+paths show compact and order coherence relative to independent-frame surrogates. Twelve surrogate draws establish a
+stable rank ordering and a substantial observed gap, but not a precise tail probability.
+
+The calibrated negative results limit how all this may be read. The tested closure and candidate-fit diagnostics find no distinguished
+Albert or $F_{4}$ structure. Triangle features do not improve held-out co-ablation prediction beyond pairwise features. Span-center collapse
+is reproduced by token-permuted transports, although a smaller bootstrap-stable compact rotation remains. The learned RoPE residual is
+unresolved because the loop construction dominates its magnitude. Finally, the RW-PCA positional plane is not a model invariant:
+function-preserving factor gauges change the pooled matrix and the selected plane in all three models, and the tested deletion causes broad
+natural-text damage rather than selective induction loss.
+
+Four experiments should come next. First, recompute and delete the top-ten RW-PCA plane specified by Wang. Second, extend the matched
+fixed-Gram comparison of Section~6.3 to gpt2 and to natural-text loss, and add spectral moves as large as the flip. Third, expand the
+triangle surrogate ensemble and introduce nulls that preserve progressively more of the shared stream frame. Fourth, calibrate subspace deletions with controls matched on activation variance, LayerNorm leverage and spectral mass. These
+experiments would address the main causal and inferential limits without changing the theorem proved here.
+
+\section*{Acknowledgments}
+
+I thank Richard Zhe Wang for the communication map. The census, the null law and the intervention design are his independent empirical work, and the reproduction reported in Section~2 and Table~\ref{tab:anchors} is a reproduction of his quantities; the intervention, transport, typing, closure and gauge statistics reported elsewhere in this paper are new measurements from the run described in Appendix~\ref{app:repro}, and the interpretation of his coefficient as a trace shadow is mine. I thank \L{}ukasz Kaiser for the pointer that opened the community-scale line of the transporter program.
+
+Large language models were used in the work on this paper. In December 2026 Anthropic's Claude,
+through Claude Code, reviewed this paper and corrected what the review showed to be wrong. It
+also proved in Lean the statements that the README file in \texttt{lean/\allowbreak CommunicationTransport},
+in the repository \href{https://github.com/johnzfitch/lean-proofs}{\texttt{lean-proofs}}, lists as proved. On 25~December 2026, at my request, it rewrote
+the text to make it simpler to read. Responsibility for the content, and for any error that
+remains, is mine.
+
+
+\begin{thebibliography}{99}
+\bibitem{wang2026} R.~Z. Wang, \emph{The Communication Map of a Transformer}, arXiv:2608.22007v1, 2026. Equation numbers and reference values are those of version~1.
+\bibitem{fitch2026gibbs} J.~Z.~Fitch, \emph{Softmax Beyond the Simplex: Gibbs Charts and Polar Transport on Euclidean Jordan Algebras}, 2026.
+\bibitem{fitchrepo} J.~Z.~Fitch, \emph{communication-transport: experiment outputs, code and tables}, \url{https://github.com/johnzfitch/communication-transport}, commit \texttt{197a7a383fd7}, run \texttt{full\_run2} of 28 August 2026.
+\bibitem{elhage2021} N.~Elhage, N.~Nanda, C.~Olsson, T.~Henighan, N.~Joseph, B.~Mann, A.~Askell, Y.~Bai, A.~Chen, T.~Conerly, N.~DasSarma, D.~Drain, D.~Ganguli, Z.~Hatfield-Dodds, D.~Hernandez, A.~Jones, J.~Kernion, L.~Lovitt, K.~Ndousse, D.~Amodei, T.~Brown, J.~Clark, J.~Kaplan, S.~McCandlish and C.~Olah, \emph{A Mathematical Framework for Transformer Circuits}, Transformer Circuits Thread, 2021.
+\bibitem{olsson2022} C.~Olsson et al., \emph{In-context Learning and Induction Heads}, Transformer Circuits Thread, 2022.
+\bibitem{faraut1994} J.~Faraut and A.~Kor\'anyi, \emph{Analysis on Symmetric Cones}, Oxford University Press, 1994.
+\bibitem{mccrimmon2004} K.~McCrimmon, \emph{A Taste of Jordan Algebras}, Springer, 2004.
+\bibitem{koecher1999} M.~Koecher, \emph{The Minnesota Notes on Jordan Algebras and Their Applications}, Lecture Notes in Mathematics 1710, Springer, 1999.
+\bibitem{helgason2000} S.~Helgason, \emph{Groups and Geometric Analysis}, American Mathematical Society, 2000.
+\bibitem{alfsen2003} E.~M. Alfsen and F.~W. Shultz, \emph{Geometry of State Spaces of Operator Algebras}, Birkh\"auser, 2003.
+\bibitem{higham2008} N.~J. Higham, \emph{Functions of Matrices: Theory and Computation}, SIAM, 2008.
+\bibitem{bhatia2007} R.~Bhatia, \emph{Positive Definite Matrices}, Princeton University Press, 2007.
+\bibitem{daviskahan1970} C.~Davis and W.~M. Kahan, \emph{The rotation of eigenvectors by a perturbation III}, SIAM Journal on Numerical Analysis 7 (1970), 1--46.
+\bibitem{good2005} P.~Good, \emph{Permutation, Parametric and Bootstrap Tests of Hypotheses}, 3rd ed., Springer, 2005.
+\bibitem{kornblith2019} S.~Kornblith, M.~Norouzi, H.~Lee and G.~Hinton, \emph{Similarity of Neural Network Representations Revisited}, ICML, 2019.
+\bibitem{thomas1926} L.~H. Thomas, \emph{The motion of the spinning electron}, Nature 117 (1926), 514.
+\bibitem{wigner1939} E.~P. Wigner, \emph{On unitary representations of the inhomogeneous Lorentz group}, Annals of Mathematics 40 (1939), 149--204.
+\bibitem{blondel2008} V.~D. Blondel, J.-L. Guillaume, R.~Lambiotte and E.~Lefebvre, \emph{Fast unfolding of communities in large networks}, Journal of Statistical Mechanics (2008), P10008.
+\bibitem{efron2004} B.~Efron, \emph{Large-scale simultaneous hypothesis testing: the choice of a null hypothesis}, Journal of the American Statistical Association 99 (2004), 96--104.
+\bibitem{benjamini1995} Y.~Benjamini and Y.~Hochberg, \emph{Controlling the false discovery rate}, Journal of the Royal Statistical Society B 57 (1995), 289--300.
+\bibitem{biderman2023} S.~Biderman et al., \emph{Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling}, ICML, 2023.
+\bibitem{radford2019} A.~Radford, J.~Wu, R.~Child, D.~Luan, D.~Amodei and I.~Sutskever, \emph{Language Models are Unsupervised Multitask Learners}, OpenAI, 2019.
+\bibitem{su2021} J.~Su, Y.~Lu, S.~Pan, A.~Murtadha, B.~Wen and Y.~Liu, \emph{RoFormer: Enhanced Transformer with Rotary Position Embedding}, arXiv:2104.09864, 2021.
+\bibitem{nanda2022} N.~Nanda and J.~Bloom, \emph{TransformerLens}, 2022.
+\end{thebibliography}
+
+\appendix
+
+\section{Every intervention row}\label{app:interventions}
+
+\begin{center}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llllrrrrrr}
+  \toprule
+  \estabhead{model} & \estabhead{head} & \estabhead{role} & & \estabhead{delete \%} & \estabhead{flip \%} & \estabhead{flip $\Delta$NLL} & \estabhead{ratio} & \estabhead{flatten \%} & \estabhead{flatten $\Delta C$ \%}\\
+  \midrule
+70m & L3H6 & induction & & 13.0 & 37.7 & +0.057 & 2.90 & -3.1 & 20.5 \\
+70m & L3H5 & induction & & 12.6 & 31.4 & +0.061 & 2.50 & -1.0 & 7.1 \\
+70m & L3H1 & induction & & 25.5 & 61.7 & +0.069 & 2.42 & -10.3 & 32.1 \\
+70m & L3H0 & induction & & 4.6 & 9.7 & +0.044 & 2.08 & 0.3 & 29.5 \\
+70m & L4H7 & induction & & 2.4 & 4.7 & +0.023 & 1.97 & -0.2 & 4.1 \\
+70m & L5H3 & copier & & 3.7 & 6.3 & +0.026 & 1.70 & -0.2 & --- \\
+70m & L2H6 & suppressor & & 0.4 & 11.5 & +0.089 & --- & 0.4 & 3.2 \\
+70m & L2H1 & K-feeder & & 81.1 & \textbf{92.3} & +0.384 & 1.14 & 19.9 & 13.9 \\
+70m & L3H3 & layer-matched random & & 12.1 & 15.6 & +1.044 & 1.29 & 4.6 & 7.4 \\
+70m & L3H2 & layer-matched random & & 1.3 & -10.1 & +0.445 & -8.02 & 0.4 & 9.9 \\
+160m & L4H6 & induction & & 3.9 & 32.4 & +0.032 & 8.38 & 0.7 & 4.8 \\
+160m & L8H2 & induction & & 1.5 & 3.8 & +0.006 & 2.50 & -0.0 & 3.6 \\
+160m & L4H10 & induction & & 0.7 & 15.1 & +0.018 & --- & -1.8 & 4.2 \\
+160m & L5H0 & induction & & 15.5 & 69.4 & +0.097 & 4.48 & -0.7 & 4.9 \\
+160m & L5H6 & induction & & 3.0 & 10.8 & +0.006 & 3.54 & -0.7 & 8.4 \\
+160m & L10H1 & copier & & 0.6 & 1.3 & +0.013 & --- & 0.1 & 5.9 \\
+160m & L8H7 & suppressor & & -0.1 & -0.2 & +0.013 & --- & 0.2 & 11.8 \\
+160m & L3H2 & K-feeder & & 60.2 & \textbf{91.5} & +0.342 & 1.52 & 2.2 & 7.6 \\
+160m & L4H5 & layer-matched random & & 0.2 & 1.3 & +0.119 & --- & -0.1 & 4.8 \\
+160m & L4H11 & layer-matched random & & 2.0 & 13.3 & +0.125 & 6.73 & -0.4 & 5.9 \\
+gpt2 & L5H1 & induction & & 5.4 & 13.6 & +1.009 & 2.49 & 0.2 & 2.0 \\
+gpt2 & L5H5 & induction & & 0.3 & -1.4 & +0.269 & --- & 1.0 & 5.6 \\
+gpt2 & L6H9 & induction & & 1.3 & 2.3 & +0.034 & 1.70 & -0.1 & 4.8 \\
+gpt2 & L7H10 & induction & & 0.3 & 0.1 & +0.020 & --- & 0.0 & 2.0 \\
+gpt2 & L7H2 & induction & & 0.4 & 3.8 & +0.020 & --- & -0.0 & 1.2 \\
+gpt2 & L11H3 & copier & & 0.3 & 0.3 & +0.037 & --- & -0.0 & --- \\
+gpt2 & L1H11 & suppressor & & -0.3 & 2.0 & +0.394 & --- & 0.1 & 16.2 \\
+gpt2 & L4H11 & K-feeder & & 1.8 & 70.8 & +0.212 & \textbf{38.45} & 0.1 & 2.0 \\
+gpt2 & L5H7 & layer-matched random & & 0.0 & -0.2 & +0.018 & --- & 0.0 & 1.0 \\
+gpt2 & L5H11 & layer-matched random & & -0.4 & 0.3 & +0.021 & --- & -0.0 & 3.1 \\
+  \bottomrule
+\end{tabular}}
+\normalsize
+\captionof{table}{Every sign-flipped head with its matched deletion and flattening (\texttt{interventions.parquet}). Percentages are fractions of the clean induction gain destroyed. The two largest flip effects are in bold, and the largest \emph{ratio} is bold separately to keep the two quantities apart. The ratio is printed only when the deletion destroys at least $1\%$. The last column is the median change of the head's outgoing couplings under flattening, blank where no outgoing selected edge existed. The layer-matched random head L3H2 on 70m is the one row with a negative ratio: its deletion destroys $1.3\%$ and its flip \emph{restores} $10.1\%$ of the gain. Every sign-flip row has relative operator displacement exactly $2.0$; the flattening rows range over $0.15$ to $0.69$.}\label{tab:allrows}
+\end{center}
+
+\section{Thomas--Wigner reduction, by support regime}\label{app:tw}
+
+Multiply two positive $2\times2$ matrices that stretch along different axes. The product is a positive matrix times a rotation, and the
+angle of the rotation has a closed formula. In special relativity the matrices are boosts and the rotation is the Thomas--Wigner rotation.
+This appendix asks whether the angles of model operators follow the formula. The rank-two law is exact, but no tested model operator obeys
+it. We report the arm here and not in the main text, because it is exploratory and its empirical outcome is a near-miss on one
+pooled data point per model.
+
+\begin{definition}[compact angle, envelope, occupancy]\label{def:compact}
+For a pair $(q,K)$ of Gram states on a common support, the \emph{dominant plane} of the intrinsic rotation is the two-plane $E$ carrying the largest singular pair of $\log Q$. Restricting $q^{1/2}$ and $K^{1/2}$ to $E$ and normalizing to unit determinant gives $A_{E},B_{E}$ in the rank-two face $\{x\in\Sym(2):\det x=1\}$, each a hyperbolic boost with rapidity $t=\tfrac12\log(\lambda_{\max}/\lambda_{\min})$, respectively $s$, along its major axis; $\delta$ is the angle between the axes and $\alpha=2\delta$. The \emph{compact angle} of a $2\times2$ operator of positive determinant is the rotation angle of its orthogonal polar factor; for negative determinant that factor is a reflection, and there is no compact angle. $\varphi_{\mathrm{pair}}$ is the compact angle of $A_{E}B_{E}$, whose determinant is one, and $\varphi_{\mathrm{model}}$ that of the composed model operator $E^{\top}\Mr\Mw E$ on the same plane, if its determinant is positive. The \emph{envelope} is $|\tanh t\,\tanh s|$ and the \emph{occupancy} is $|\sin\varphi_{\mathrm{model}}|/|\tanh t\tanh s|$.
+\end{definition}
+
+\begin{definition}[support regimes]\label{def:regimes}
+For a pair of Gram states with supports $\mathcal{S}_{q},\mathcal{S}_{K}$, write $\iota=\dim(\mathcal{S}_{q}\cap\mathcal{S}_{K})$ and $\upsilon=\dim(\mathcal{S}_{q}+\mathcal{S}_{K})$. The extraction runs in one of three regimes:
+\emph{R1, exact common support}, $\iota=\upsilon$, in which Theorem~\ref{thm:trace-identity}(c) applies inside the common face and the compact factor is canonical;
+\emph{R2, partial common support}, $0<\iota<\upsilon$, in which the theorem applies on the intersection face and the remainder is carried by the regularization;
+\emph{R3, union-support ridge continuation}, $\iota=0$, in which the two states have no common face at all, and a full compact factor, as opposed to the partial isometry on the active supports, exists only as the ridge family of Theorem~\ref{thm:trace-identity}(d).
+\end{definition}
+
+For example, take two boosts with $\tanh t=\tanh s=\tfrac12$ and axes at $45^\circ$, so that $\alpha=90^\circ$. The
+next proposition gives the angle $\atantwo(\tfrac14,1)\approx14.0^\circ$. At these rapidities the angle is never more
+than $\arcsin\tfrac14\approx14.5^\circ$, whatever the axes are.
+
+\begin{proposition}{The rank-two law (Thomas--Wigner)}{tw-law}
+With $p=\tanh t$, $\tilde q=\tanh s$ and $\alpha$ as in Definition~\ref{def:compact},
+\[
+  \varphi_{\mathrm{pair}}=\atantwo\bigl(p\tilde q\sin\alpha,\;1+p\tilde q\cos\alpha\bigr)
+\]
+up to the orientation convention of the plane, and $|\sin\varphi_{\mathrm{pair}}|\le p\tilde q$ with equality at $\cos\alpha=-p\tilde q$; reversing the order of the boosts reverses the angle. This is the Thomas--Wigner rotation of two boosts~\cite{thomas1926,wigner1939} at the spinor level of $SL(2,\Real)$.
+\end{proposition}
+
+\begin{proof}
+A unit-determinant positive $2\times2$ matrix with rapidity $t$ along the axis at angle $\theta$ is $A=\cosh t\,I+\sinh t\,N$ with $N$
+symmetric, traceless, $N^{2}=I$. Similarly $B=\cosh s\,I+\sinh s\,M$. Let $\epsilon=\sigma_{z}\sigma_{x}$ be the rotation generator. Then
+$NM=\cos\alpha\,I+\sin\alpha\,\epsilon$, where $\alpha$ is twice the angle between the axes, so
+$AB=(\cosh t\cosh s+\sinh t\sinh s\cos\alpha)I+(\sinh t\sinh s\sin\alpha)\epsilon+T$ with $T$ symmetric traceless.
+
+For $g=aI+b\epsilon+T$ the product $gR(-\varphi)$ is symmetric exactly when $b\cos\varphi-a\sin\varphi=0$, because $T\epsilon$ is again
+symmetric traceless. Positivity of the symmetric factor selects $\varphi=\atantwo(b,a)$. Dividing by $\cosh t\cosh s$ gives the formula. Then
+$\sin^{2}\varphi=(p\tilde q\sin\alpha)^{2}/(1+2p\tilde q\cos\alpha+p^{2}\tilde q^{2})$, which is maximal at $\cos\alpha=-p\tilde q$ with value
+$p^{2}\tilde q^{2}$. Exchanging $A$ and $B$ replaces $NM$ by $MN=\cos\alpha I-\sin\alpha\epsilon$ and negates $b$.
+\end{proof}
+
+\begin{center}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllr@{ }rrrrrrr}
+  \toprule
+  \estabhead{arm} & \estabhead{model} & \estabhead{regime} & \multicolumn{2}{r}{\estabhead{rows}} & \estabhead{$\iota/\upsilon$} & \estabhead{pair residual} & \estabhead{oddness residual} & \estabhead{median $|\varphi_{\mathrm{model}}|$} & \estabhead{median occupancy} & \estabhead{dominant plane}\\
+  \midrule
+  single edge & 70m & R3 & $36$ & $(16)$ & $0/128$ & $4.4\times10^{-16}$ & $5.6\times10^{-16}$ & $1.566$ & $6.68$ & $0.031$\\
+  single edge & 160m & R3 & $189$ & $(116)$ & $0/128$ & $9.4\times10^{-16}$ & $8.7\times10^{-16}$ & $1.677$ & $5.18$ & $0.029$\\
+  single edge & gpt2 & R3 & $189$ & $(116)$ & $0/128$ & $1.1\times10^{-15}$ & $1.3\times10^{-15}$ & $1.384$ & $5.69$ & $0.028$\\
+  layer pool & 70m & R2 & $15$ & $(7)$ & $510/512$ & $3.1\times10^{-16}$ & $3.3\times10^{-16}$ & $2.166$ & $16.53$ & $0.040$\\
+  layer pool & 160m & R2 & $66$ & $(31)$ & $766/768$ & $5.0\times10^{-16}$ & $6.0\times10^{-16}$ & $1.231$ & $14.82$ & $0.030$\\
+  layer pool & gpt2 & R1 & $66$ & $(32)$ & $767/767$ & $4.6\times10^{-16}$ & $5.0\times10^{-16}$ & $1.261$ & $8.90$ & $0.028$\\
+  community pool & 70m & R3 & $1$ & $(1)$ & $0/320$ & $8.3\times10^{-17}$ & $1.9\times10^{-16}$ & $0.174$ & $0.65$ & $0.017$\\
+  community pool & 160m & R2 & $1$ & $(1)$ & $704/768$ & $5.0\times10^{-16}$ & $5.6\times10^{-17}$ & $0.565$ & $1.62$ & $0.023$\\
+  community pool & gpt2 & R1 & $1$ & $(1)$ & $767/767$ & $4.0\times10^{-16}$ & $2.4\times10^{-16}$ & $1.434$ & $7.02$ & $0.029$\\
+  \bottomrule
+\end{tabular}}
+\normalsize
+\captionof{table}{The Thomas--Wigner extraction on the V channel, by support regime (\texttt{thomas\_wigner.parquet}). Residuals are maxima over the arm's rows. $\iota/\upsilon$ are medians of the intersection and union support dimensions. The last column is the median fraction of compact energy in the dominant plane. The largest residual anywhere in the aggregate arm is $6.0\times10^{-16}$. The number of rows that have a compact angle is in parentheses; the medians of $|\varphi_{\mathrm{model}}|$ and of the occupancy are over these rows, every other column is over all rows.}\label{tab:tw}
+\end{center}
+
+The single-edge arm is entirely R3. In all $414$ edge-times-ridge rows the reader and writer supports have intersection dimension exactly
+$0$: they are two rank-$64$ subspaces of a $512$- or $768$-dimensional stream, generically disjoint, and only the ridge on their union
+connects them. On that construction the extraction is exact to machine precision: the pair angle reproduces Proposition~\ref{prop:tw-law} to at
+most $1.1\times10^{-15}$ radians, and the forward--reverse oddness holds to $1.3\times10^{-15}$. That the extraction reproduces the formula is
+a check on the code, not evidence about a transformer.
+
+The model operators do not follow the law, because they have high rank. $|\varphi_{\mathrm{model}}|$ takes values over
+the whole range $0$ to $\pi$, with medians of $1.38$ to $1.68$ where a uniformly random angle has $\pi/2$. Median
+occupancy is $5.2$ to $6.7$, and the dominant plane holds about $3\%$ of the compact energy.
+
+In $243$ of the $564$ rows of Table~\ref{tab:tw}, none of them a community pool, the model operator on the plane has negative determinant and
+hence no compact angle. These rows are left out of the medians of $|\varphi_{\mathrm{model}}|$ and of the occupancy, and of Figure~6. The run
+did not store the determinant. In every row it recorded $\atantwo(Z_{21}-Z_{12},\,Z_{11}+Z_{22})$ for the orthogonal polar factor $Z$ of the
+operator. For a reflection both arguments are zero up to round-off, so they are as a rule small integer multiples of one power of two. This is
+how the $243$ rows are recognized: to double precision their recorded angle is the $\atantwo$ of two integers below $300$ in absolute value,
+and no other row comes within $10^{-8}$ of such an angle.
+
+\begin{finding}[an exploratory near-miss, not a law]\label{find:tw}
+No tested model operator obeys the rank-two angle law. Pooling the induction community brings the Pythia compact angles closer to the predicted scale, with envelope occupancy $0.65$ on 70m and $1.62$ on 160m against medians of $5$ to $17$ everywhere else in the campaign, but the model-prediction residuals are $0.38$ and $0.28$ radians against predicted angles of $0.21$ and $0.28$ radians, so the residual is at least about as large as the prediction and there is no angle-level agreement.
+
+The three community pools moreover sit in three different support regimes: gpt2 in R1, on a genuine common support of $767$ out of $767$, does not follow at all, with a compact angle of $-1.43$ radians against a predicted $-0.12$ and occupancy $7.02$; 160m is R2 on $704$ of $768$; and 70m, the only one of the three inside a literal unit envelope, is R3 with intersection dimension $0$, so it tests the ridge continuation of Theorem~\ref{thm:trace-identity}(d) rather than the exact support theorem. Each model contributes exactly one pooled point and no matched random community pools were run, so this is an observation, not a tested claim.
+\end{finding}
+
+\esincludefig[width=0.98\linewidth]{fig_tw_regimes.pdf}{FIG.\ 6}{Thomas--Wigner diagnostics by exact support regime, for the $321$ rows of Table~\ref{tab:tw} that have a compact angle. Panel (a) treats R1, R2 and R3 as categories and has a logarithmic ordinate; stars mark the three community pools. The 70m pool lies below the envelope but is R3, with no common support. Panel (b) shows the full observed angle range against the rank-two prediction. The dashed line is exact agreement, and no arm follows it.}
+
+\begin{remark}[why single edges do not follow the law]\label{rem:refuse}
+By Theorem~\ref{thm:trace-identity}(c) the composed model operator on the plane is the compression of $US^{1/2}QV$, not of $S^{1/2}Q$. The law
+predicts the compact angle of the Gram-pair factor $Q$. The model angle also carries the two fiber orientations, which the Grams do not see. So
+agreement measures how nearly the fiber orientations act trivially on the dominant plane, and for a single head pair with disjoint supports there
+is no reason for that. This is the distinction of Remark~\ref{rem:keeps} from the other side: the quantity the law governs and the
+quantity the model realizes differ by exactly the register that the first quotient discards.
+\end{remark}
+
+\Needspace{12\baselineskip}
+\begin{center}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrrrrrrrr}
+  \toprule
+  \estabhead{model} & \estabhead{regime} & \estabhead{union} & \estabhead{inters.} & $t$ & $s$ & $\alpha$ & $\varphi_{\mathrm{pred}}$ & $\varphi_{\mathrm{pair}}$ & \estabhead{residual} & $\varphi_{\mathrm{model}}$ & \estabhead{model res.} & \estabhead{envelope} & \estabhead{occupancy}\\
+  \midrule
+70m & R3 & 320 & 0 & 0.471 & 0.708 & -2.459 & +0.2096 & +0.2096 & 8.3e-17 & -0.174 & 0.38 & 0.267 & 0.65 \\
+160m & R2 & 768 & 704 & 0.476 & 0.969 & -2.419 & +0.2836 & +0.2836 & 5.0e-16 & +0.565 & 0.28 & 0.331 & 1.62 \\
+gpt2 & R1 & 767 & 767 & 0.237 & 0.703 & +1.118 & -0.1190 & -0.1190 & 4.0e-16 & -1.434 & 1.32 & 0.141 & 7.02 \\
+  \bottomrule
+\end{tabular}}
+\normalsize
+\captionof{table}{The three community pools (\texttt{thomas\_wigner.parquet}, arm \texttt{aggregate\_community\_pool}, ridge $10^{-9}$). Angles are in radians. The model operator is the sum of the strongest selected V edges ($6$, $23$, $24$ respectively) from the writer half to the reader half of the induction community. The model-prediction residual is about the size of the prediction on 160m, nearly twice it on 70m and eleven times it on gpt2.}\label{tab:twcomm}
+\end{center}
+
+\section{Reproducibility}\label{app:repro}
+
+The run configuration is \texttt{config.json} at the commit pinned in~\cite{fitchrepo}. It specifies the three models pythia-70m, pythia-160m and
+gpt2; all experiments; seed $0$; float32 inference; $32$ sequences; induction block $128$; natural length $256$; position length $128$; FDR
+$q=0.05$; support relative tolerance $10^{-9}$; ridge grid $\{10^{-9},10^{-7},10^{-5}\}$; and transport ridge grid
+$\{10^{-6},10^{-4},10^{-2}\}$. The run uses $12$ dense cross-check edges, $96$ operator edges per channel, $200$ triangles and $150$ synergy
+triangles per model, $100$ surrogate draws, $12$ triangle-surrogate draws with $48$ triangles each, $3$ transport-control draws, and $24$
+bootstrap draws. The Lie-algebra grids are
+\[
+  m\in\{8,12,16,20,24,26,32,40,52\},
+  \qquad
+  k\in\{3,6,8,10,15,21,24,28,36,52\},
+\]
+with no candidate carrier supplied. The runtime was Python 3.14.6 with torch 2.13.0+cu130, transformer-lens 3.8.0, transformers 5.15.0, numpy
+2.5.2, scipy 1.18.0, pandas 3.0.5 and pyarrow 25.0.1.
+
+The function-preserving gauges of Section~8.2 and the matched fixed-Gram moves of Section~6.3 come from a second, smaller run on 22 December
+2026, on the two Pythias only and on a CPU. This run is not in the repository at the commit pinned above. Its plan, its three scripts, its
+logs, its tables for every draw (CSV and Parquet) and its summaries are in \texttt{gauge-rotary-2026-12-22/} next to this paper's
+source. Its $16$ arrays are not there. They are eight \texttt{.npz} files for each model, with the tokens, the activations, the gauge
+matrices, the spectra and the losses of every draw, about $190$~MB in all. They are attached to release \texttt{v1.0.0} of the
+repository \cite{fitchrepo}, which also holds this source.
+Of the programs, \texttt{analyse.py}, which computes the summaries, and \texttt{composite\_state.py} read the arrays.
+\texttt{make\_figures.py} does not: for Figure~3(a) it reads \texttt{fibre\_arm.csv}, which is next to the source. This run used the same
+library versions on Python 3.13.14 with the CPU build of torch, and the public weights at revisions \texttt{a39f36b1} (70m) and
+\texttt{50f5173d} (160m).
+
+The headline constants of this paper are emitted by \texttt{reconcile.py} from the published Parquet tables and written to
+\texttt{constants.json}. The remaining numbers are read from the same tables or from the run's \texttt{model\_summary.json}, with two
+exceptions: the run time, peak memory and test count come from the run report, and the numbers of the second run from its own folder.
+\texttt{verify\_review.py} checks the mathematical invariants and table aggregations used in the manuscript, and
+\texttt{make\_figures.py} reads the same tables, and for Figure~3(a) also the second run, to produce Figures~2--6.
+
+\subsection*{What was reproduced, and what was not}
+
+Two levels of reproduction should not be confused. \texttt{reconcile.py} establishes that the constants it emits agree with
+the published tables. It does not regenerate those tables from model weights, which requires the full run.
+
+The repository's NPZ arrays are Git-LFS objects and were pointer stubs in the checkout used for the tables and figures. So the operator-level
+quantities behind the table summaries were not independently recomputed. Two sets of numbers were read later from a full copy of
+\texttt{rw\_pca\_projectors.npz}: the projector-sum eigenvalues of Section~8.2 and the cosines between the deleted plane and the joined support in
+Section~8.1. No figure depends on any of these arrays. A complete reproduction nevertheless requires a verified checkout of the LFS objects.
+Citations to the Gibbs-chart paper were matched by statement title against its current source.
+
+Two further limits concern where the data come from. The repository has three commits up to the pinned one. The first holds the outputs of a
+superseded run of 27~August 2026, and the pinned commit replaces them with those of the run of 28~August 2026, \texttt{full\_run2}, which this
+paper uses. Outputs were committed only after each run, so the history does not establish that the campaign's questions were registered in
+advance. The second limit is the written run report \texttt{report2.md}, which contains the eight aggregation discrepancies listed below. The
+saved Parquet tables, and not that report, are the source for the experimental values printed here.
+
+\subsection*{Deviation from Wang's specification}
+
+One difference from~\cite{wang2026} is a deviation in method and not an aggregation discrepancy. Wang's PosRatio rule ranks the \emph{ten} leading
+eigendirections of $S_{\mathrm{RW}}$. The run's headline selection ranks the \emph{twenty} leading directions, while its gauge-comparison arm uses
+ten. The selected pairs disagree on all three models (Table~\ref{tab:poolgap}). So the deletion arm measures a subspace that Wang's method would
+not select, the PosRatio anchor is not directly comparable (Table~\ref{tab:anchors}), and the four gauge planes are drawn from a different
+candidate family than the deleted plane. A top-ten deletion rerun is the required correction.
+
+\Needspace{20\baselineskip}
+\subsection*{Report-to-table discrepancies}
+
+Every headline claim of the run's written report reproduces from the saved tables, except its reading of the plane deletions
+(Section~8.3). Eight aggregation discrepancies between that report and the
+tables remain. We resolve them here in favor of the tables, and name the aggregation on both sides.
+
+\begin{center}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lll}
+  \toprule
+  \estabhead{item} & \estabhead{written report} & \estabhead{tables, and what this paper prints}\\
+  \midrule
+  sign-flip rows & ``all 87 rows'' & $90$ ridge-expanded rows $=30$ units $\times$ $3$ ridges; no grouping yields $87$\\
+  flattening spectral energy & $0.20$--$0.77$ & per-model medians $0.203$, $0.577$, $0.703$; pooled range $0.096$--$2.360$\\
+  flattening frame component & $\le1.2\times10^{-29}$ & $1.2\times10^{-29}$ is the median; the bound is the maximum $3.6\times10^{-29}$\\
+  aggregate-arm residuals & ``$0$ to $5\times10^{-16}$'' & maximum $6.0\times10^{-16}$, on the 160m layer-pool oddness residual\\
+  PosRatio band log-gaps & $0.017$--$0.061$ & five bands in $0.020$--$0.046$; gpt2's band $0$ at $0.247$, quoted separately\\
+  wedge $52$-fraction & $0.169\pm0.030$ & $0.159\pm0.033$ from the mass-partition row\\
+  $F_{4}$ cubic change & $3.7\times10^{-16}$ & infinitesimal defect $6.7\times10^{-17}$; finite change $3.2\times10^{-16}$ at amplitude $0.1$\\
+  community count & ``five communities'' & five labelled communities plus an unassigned remainder of $16$, $20$, $11$ heads\\
+  \bottomrule
+\end{tabular}}
+\normalsize
+\captionof{table}{The eight report-to-table discrepancies, resolved. The resolutions are emitted by \texttt{reconcile.py} and stored in \texttt{constants.json}.}\label{tab:discrepancies}
+\end{center}
+
+\end{document}

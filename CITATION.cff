@@ -10,6 +10,7 @@ authors:
     orcid: "https://orcid.org/0009-0007-7953-1531"
 version: 1.0.0
 date-released: 2026-12-28
+doi: 10.5281/zenodo.25741047
 repository-code: "https://github.com/johnzfitch/communication-transport"
 license:
   - CC-BY-4.0
@@ -25,6 +26,7 @@ keywords:
   - "GPT-2"
 preferred-citation:
   type: article
+  doi: 10.5281/zenodo.25741047
   title: "Beyond the Communication Map: Polar Factorization and Gram-Invisible Causal Structure in Transformers: An exact trace identity, a polar lift, and a causal test of the degrees of freedom that Gram statistics discard"
   authors:
     - family-names: Fitch

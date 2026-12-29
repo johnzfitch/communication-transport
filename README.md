@@ -4,7 +4,9 @@
 
 John Zachary Fitch (zack@internetuniverse.org) · ORCID [0009-0007-7953-1531](https://orcid.org/0009-0007-7953-1531)
 
-<!-- doi -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25741047.svg)](https://doi.org/10.5281/zenodo.25741047)
+
+**DOI:** [10.5281/zenodo.25741047](https://doi.org/10.5281/zenodo.25741047) (all versions; resolves to the latest). Release `v1.0.0` is archived as [10.5281/zenodo.25741048](https://doi.org/10.5281/zenodo.25741048).
 
 The paper is [`paper/communication-transport.pdf`](paper/communication-transport.pdf), 43 pages. This repository also has its LaTeX source, and the outputs and code of its experiments.
 
